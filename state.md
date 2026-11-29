@@ -4,8 +4,8 @@
 
 ## Current checkpoint
 
-- Repository is [sujal-suhaas/ordersir](https://github.com/sujal-suhaas/ordersir). The workspace is on `main` with no commits yet. No implementation tickets, PRs or app tests have been recorded.
-- **Next action for the team lead:** Publish the initial planning commit on `main` using `docs: initialize OrderSir implementation handoff`. Its SHA becomes the bootstrap blocker evidence for OS-01. Start OS-01 only after that base exists.
+- Initial planning commit [48cf8e9](https://github.com/sujal-suhaas/ordersir/commit/48cf8e9) is published on `main`. The lead has claimed OS-01.
+- **Next action:** Complete the scaffold, validate its contracts and publish the OS-01 branch for review. OS-02 and OS-03 start after OS-01 merges.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -22,7 +22,7 @@
 
 | Ticket | Owner | Branch | Start blockers | Live check before merge | Status | PR / landing SHA |
 | --- | --- | --- | --- | --- | --- | --- |
-| [OS-01](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-01-scaffold-the-project-and-freeze-the-shared-contract) | Lead | `chore/os-01-project-scaffold` | Initial planning commit | — | BLOCKED | — |
+| [OS-01](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-01-scaffold-the-project-and-freeze-the-shared-contract) | Lead | `chore/os-01-project-scaffold` | 48cf8e9 | — | IN_PROGRESS | — |
 | [OS-02](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-02-open-a-seeded-restaurant-through-the-api) | Backend | `feat/backend/os-02-demo-access` | OS-01 | — | BLOCKED | — |
 | [OS-03](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-03-enter-the-three-demo-views-from-the-browser) | Frontend | `feat/frontend/os-03-demo-entry` | OS-01 | OS-02 | BLOCKED | — |
 | [OS-04](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-04-prove-the-keyless-launch-from-a-clean-clone) | Lead | `test/os-04-keyless-launch` | OS-01, OS-02, OS-03 | — | BLOCKED | — |
