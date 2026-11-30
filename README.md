@@ -12,7 +12,14 @@ Choose **Waiter** for the floor plan, **Kitchen** for the ticket board, or **Adm
 
 Set `DEMO_MODE=false` to disable one-tap and seeded demo account access. The sign-in page displays which voice and storage services are configured. See the [ticket ledger](state.md) for implementation progress.
 
-Order capture, draft review and live kitchen updates are scheduled after role entry. Configuration for those integrations lives in `.env.example`. Copy it to `.env` to set `SARVAM_API_KEY` for speech, `GEMINI_API_KEY` for extraction and the `SUPABASE_S3_*` settings for private remote storage. At this milestone, configured providers report unavailable until their adapters ship.
+## Try a keyless order
+
+1. Open **Waiter** in one browser window and **Kitchen** in a private window or a second browser. Each role needs its own sign-in cookie.
+2. As the waiter, select an available table, enter the guest count and choose **Start session**. Choose **Use sample transcript** and then **Review draft**. You can also type an order or pick dishes from the menu.
+3. The sample produces **2 × Chicken Lollipop** and **1 × Chicken Biryani**. Add “Sauce on the side” to the lollipops. The kitchen board stays unchanged while you review. Try typing “one biryani” to see how the waiter resolves an ambiguous dish.
+4. Choose **Confirm and send**. The kitchen’s **New** lane shows the table, quantities and instructions. If the confirmation response is lost, retry on the review screen. The server returns the original ticket.
+
+This walkthrough uses local menu rules for English, Hindi, Telugu and mixed-language text. Microphone capture and cloud transcription are planned in OS-09/10. The optional settings in `.env.example` reserve configuration for speech, extraction and private storage.
 
 ## Verify the keyless launch
 
@@ -35,7 +42,7 @@ The health endpoint returns `{"status":"ok"}`. Use `docker compose down` to stop
 
 - **API.** From `apps/api`, use Python 3.12 and uv. Run `uv sync --frozen`, `uv run ruff check .` and `uv run pytest`. For migrations set `DATABASE_URL` to a disposable PostgreSQL database and run `uv run alembic upgrade head`. For the Compose database use `docker compose exec app alembic current` from the root.
 - **Web.** From `apps/web`, use Node 22.16+ and npm. Run `npm ci`, `npm run generate:api`, `npm run typecheck`, `npm run lint` and `npm run build`. The generated API types are committed. Regenerate after contract changes. `npm run dev` proxies API and WebSocket requests to the packaged server on port 3000.
-- **Browser checks.** From `apps/web`, install Chromium using `npx playwright install chromium` and run `npm run test:e2e -- demo-entry.spec.ts` with the app running. By default the entry checks use shared contract fixtures. Set `ORDERSIR_E2E_MODE=live` to test actual API sessions. Set `ORDERSIR_TEST_URL` to use another local deployment.
+- **Browser checks.** From `apps/web`, install Chromium using `npx playwright install chromium` and run `npm run test:e2e` with the app running. The default uses isolated contract fixtures. For live acceptance, use a fresh disposable Compose database, set `ORDERSIR_E2E_MODE=live`, then run the entry suite followed by `npm run test:e2e -- first-ticket.spec.ts`. The latter opens three table sessions and sends a real demo ticket. Set `ORDERSIR_TEST_URL` to use another local deployment.
 - **Contracts.** [OpenAPI](contracts/v1.openapi.json) defines HTTP payloads plus the site-root WebSocket handshake and events. Resolve example files relative to the spec. The API contract tests validate examples, and the web client consumes the generated types using `openapi-fetch`.
 
 ## Where code lives
