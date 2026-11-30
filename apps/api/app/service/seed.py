@@ -23,13 +23,15 @@ DEMO_ACCOUNTS = (
 )
 
 
-def catalog():
+def catalog(restaurant_id=RESTAURANT):
     with Path(__file__).with_name("demo_menu.tsv").open(encoding="utf-8", newline="") as stream:
         for i, entry in enumerate(csv.DictReader(stream, delimiter="\t")):
             names = {lang: entry[lang] for lang in ("en", "hi", "te", "ta", "kn")}
             yield {
-                "id": fixture_id(10 + i) if i < 3 else uuid5(RESTAURANT, names["en"]),
-                "restaurant_id": RESTAURANT,
+                "id": fixture_id(10 + i)
+                if restaurant_id == RESTAURANT and i < 3
+                else uuid5(restaurant_id, names["en"]),
+                "restaurant_id": restaurant_id,
                 "names": names,
                 "aliases": list(
                     dict.fromkeys([*names.values(), *entry["romanized_aliases"].split("|")])
@@ -37,6 +39,24 @@ def catalog():
                 "category": entry["category"],
                 "price_paise": int(entry["price_paise"]),
             }
+
+
+def seed_catalog(conn, restaurant_id):
+    conn.execute(insert(menu_items).on_conflict_do_nothing(), list(catalog(restaurant_id)))
+    conn.execute(
+        insert(restaurant_tables).on_conflict_do_nothing(),
+        [
+            {
+                "id": fixture_id(3)
+                if restaurant_id == RESTAURANT and label == 16
+                else uuid5(restaurant_id, f"table-{label}"),
+                "restaurant_id": restaurant_id,
+                "label": str(label),
+                "capacity": 4,
+            }
+            for label in range(13, 21)
+        ],
+    )
 
 
 def bootstrap(engine, demo: bool, seed_data: bool):
@@ -78,17 +98,5 @@ def bootstrap(engine, demo: bool, seed_data: bool):
                     .on_conflict_do_nothing()
                 )
         if seed_data:
-            conn.execute(insert(menu_items).on_conflict_do_nothing(), list(catalog()))
-            conn.execute(
-                insert(restaurant_tables).on_conflict_do_nothing(),
-                [
-                    {
-                        "id": fixture_id(3) if label == 16 else uuid5(RESTAURANT, f"table-{label}"),
-                        "restaurant_id": RESTAURANT,
-                        "label": str(label),
-                        "capacity": 4,
-                    }
-                    for label in range(13, 21)
-                ],
-            )
+            seed_catalog(conn, RESTAURANT)
         return signing_key

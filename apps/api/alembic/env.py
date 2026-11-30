@@ -1,12 +1,10 @@
-import os
-
 from sqlalchemy import create_engine, pool
 
 from alembic import context
-from app.db import metadata
+from app.db import database_url, metadata
 from app.service import order_tables  # noqa: F401 (register order tables for migrations)
 
-url = os.environ["DATABASE_URL"]
+url = database_url()
 
 if context.is_offline_mode():
     context.configure(url=url, target_metadata=metadata, literal_binds=True)

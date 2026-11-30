@@ -2,13 +2,14 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import create_engine, select
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.db import database_url as configured_database_url
 from app.db import settings
 from app.errors import ApiError, handle_error, handle_validation
 from app.identity.auth import router as auth_router
@@ -27,12 +28,15 @@ def enabled(name):
 
 
 def create_app(database_url: str | None = None, static_dir: Path | None = None) -> FastAPI:
+    production = os.getenv("APP_ENV", "").strip().lower() == "production" or bool(
+        os.getenv("RAILWAY_ENVIRONMENT_ID")
+    )
+
     @asynccontextmanager
     async def lifespan(app):
-        app.state.engine = create_engine(
-            database_url or os.environ["DATABASE_URL"], pool_pre_ping=True
-        )
-        app.state.demo = enabled("DEMO_MODE")
+        app.state.engine = create_engine(configured_database_url(database_url), pool_pre_ping=True)
+        app.state.production = production
+        app.state.demo = not production and enabled("DEMO_MODE")
         try:
             app.state.secret = bootstrap(
                 app.state.engine, app.state.demo, enabled("SEED_DEMO_DATA")
@@ -48,7 +52,9 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
         finally:
             app.state.engine.dispose()
 
-    app = FastAPI(title="OrderSir", lifespan=lifespan)
+    app = FastAPI(
+        title="OrderSir", lifespan=lifespan, openapi_url=None if production else "/openapi.json"
+    )
     app.add_exception_handler(ApiError, handle_error)
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.include_router(auth_router)
@@ -69,7 +75,8 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
         return {"status": "ok"}
 
     @app.get("/api/v1/config")
-    def config(request: Request):
+    def config(request: Request, response: Response):
+        response.headers["Cache-Control"] = "no-store"
         return {
             "demo_mode": request.app.state.demo,
             **request.app.state.voice.status(),

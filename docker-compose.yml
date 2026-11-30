@@ -22,6 +22,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-ordersir}:${POSTGRES_PASSWORD:-ordersir}@db:5432/${POSTGRES_DB:-ordersir}}
+      APP_ENV: ${APP_ENV:-local}
       DEMO_MODE: ${DEMO_MODE:-true}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
       JWT_SECRET: ${JWT_SECRET:-}

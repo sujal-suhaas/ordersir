@@ -112,7 +112,7 @@ def handshake_cursors(engine):
 @router.websocket("/ws")
 async def socket(ws: WebSocket):
     origin = ws.headers.get("origin")
-    expected_scheme = "https" if ws.url.scheme == "wss" else "http"
+    expected_scheme = "https" if ws.app.state.production or ws.url.scheme == "wss" else "http"
     if origin and origin.lower() != f"{expected_scheme}://{ws.url.netloc}".lower():
         await ws.close(code=1008)
         return
