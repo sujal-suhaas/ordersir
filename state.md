@@ -5,7 +5,7 @@
 ## Current checkpoint
 
 - The keyless first-order flow is on `main`. A waiter can review a sample, typed or manual order, resolve issues and confirm it. A second browser receives the kitchen ticket with quantities and instructions. The [README](README.md#try-a-keyless-order) has the judge walkthrough.
-- **Next actions:** OS-07 through OS-10 are claimed for order changes, kitchen acknowledgment and voice capture. Run the web acceptance checks against their merged API partners before landing each web ticket.
+- **Next actions:** Order changes and acknowledgment are live on `main`. OS-09 and OS-10 are claimed for recording, transcription and correction. Run the packaged voice acceptance before the release rehearsal.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -28,8 +28,8 @@
 | [OS-04](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-04-prove-the-keyless-launch-from-a-clean-clone) | Lead | `test/os-04-keyless-launch` | OS-01, OS-02, OS-03 | — | MERGED | [#4](https://github.com/sujal-suhaas/ordersir/pull/4) / `51d80ec` |
 | [OS-05](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-05-confirm-the-first-reviewed-order-through-the-api) | Backend | `feat/backend/os-05-first-ticket` | OS-04 | — | MERGED | [#5](https://github.com/sujal-suhaas/ordersir/pull/5) / `2d5f795` |
 | [OS-06](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-06-review-and-send-the-first-order-in-the-browser) | Frontend | `feat/frontend/os-06-first-ticket` | OS-04 | OS-05 | MERGED | [#6](https://github.com/sujal-suhaas/ordersir/pull/6) / `94a5847` |
-| [OS-07](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-07-change-orders-and-close-the-table-through-the-api) | Backend | `feat/backend/os-07-ticket-lifecycle` | OS-05 | — | IN_PROGRESS | — |
-| [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | IN_PROGRESS | — |
+| [OS-07](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-07-change-orders-and-close-the-table-through-the-api) | Backend | `feat/backend/os-07-ticket-lifecycle` | OS-05 | — | MERGED | [#7](https://github.com/sujal-suhaas/ordersir/pull/7) / `4cf7b5f` |
+| [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | MERGED | [#8](https://github.com/sujal-suhaas/ordersir/pull/8) / `cba1dd2` |
 | [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | IN_PROGRESS | — |
 | [OS-10](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-10-capture-and-correct-speech-from-the-waiters-device) | Frontend | `feat/frontend/os-10-capture-and-review` | OS-06 | OS-09 | IN_PROGRESS | — |
 | [OS-11](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-11-rehearse-and-package-the-hackathon-submission) | Lead | `docs/os-11-hackathon-submission` | OS-04 through OS-10 | — | BLOCKED | — |
@@ -71,3 +71,7 @@ Verification on the PR head with no `.env`:
 - **OS-06.** Frontend PR [#6](https://github.com/sujal-suhaas/ordersir/pull/6) landed as `94a5847`. The packaged build on a fresh Compose volume passed four live entry checks and all three [first-ticket browser journeys](apps/web/e2e/first-ticket.spec.ts). Kitchen remained empty during review, then displayed Chicken Lollipop ×2 with “Sauce on the side” and Chicken Biryani ×1. The first confirmation committed with its response dropped. A same-key retry returned the original ticket. Ambiguous biryani required a choice and manual entry produced an editable draft.
 - The fixture suite passed all ten checks. Web lint, typecheck and production build passed. Browser review covered 360, 390, 1024 and 1280 px widths, touch targets, keyboard focus and reduced motion. The lead-account approvals were automated.
 - Rebuilt the merged app from the project root with no runtime `.env`. The root Compose project serves port 3000 using new volumes, both services are healthy, all optional provider states are keyless and its four live entry checks passed. The ordering tests ran on a separate disposable database, leaving the root demo tables available. Voice capture, ticket changes and the final submission PDF remain open.
+
+### OS-07 and OS-08 · 2026-11-30 · MERGED
+
+Backend [PR #7](https://github.com/sujal-suhaas/ordersir/pull/7) passed 98 tests on PostgreSQL 16, including English, Hindi and Telugu replacements, quantity and instruction changes, stale ticket recovery and reuse of a closed table. Frontend [PR #8](https://github.com/sujal-suhaas/ordersir/pull/8) passed 11 fixture checks. The packaged two-browser journey on its disposable database passed in 10.2 seconds. A Preparing change required waiter acknowledgment, survived kitchen disconnect and reload, and remained highlighted until the kitchen acknowledged it. The waiter saw the Served status and closed the table. Browser review also verified focus return, Escape and reduced motion.
