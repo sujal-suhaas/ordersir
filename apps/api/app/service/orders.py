@@ -3,11 +3,11 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import insert, select, update
 
 from app.db import menu_items, restaurant_tables, restaurants
 from app.errors import ApiError
-from app.service.draft_contract import AddItem, DraftInput, MenuCandidate
+from app.service.draft_contract import DraftInput, MenuCandidate, SessionLine
 from app.service.order_tables import drafts, orders, outbox, receipts, sessions
 
 
@@ -29,10 +29,10 @@ def lock_restaurant(conn, tenant):
     conn.execute(select(restaurants.c.id).where(restaurants.c.id == tenant).with_for_update()).one()
 
 
-def event(conn, tenant, kind, **links):
+def event(conn, tenant, kind, *, event_id=None, **links):
     return conn.scalar(
         insert(outbox)
-        .values(id=uuid4(), restaurant_id=tenant, type=kind, occurred_at=now(), **links)
+        .values(id=event_id or uuid4(), restaurant_id=tenant, type=kind, occurred_at=now(), **links)
         .returning(outbox.c.seq)
     )
 
@@ -59,7 +59,7 @@ def session_row(conn, user, sid, *, write=False):
     return row
 
 
-def ticket_rows(conn, tenant, *, sid=None, status=None):
+def ticket_rows(conn, tenant, *, sid=None, status=None, oid=None):
     query = (
         select(orders, sessions.c.table_id, restaurant_tables.c.label.label("table_label"))
         .join(sessions, orders.c.session_id == sessions.c.id)
@@ -72,6 +72,8 @@ def ticket_rows(conn, tenant, *, sid=None, status=None):
     )
     if sid is not None:
         query = query.where(orders.c.session_id == sid)
+    if oid is not None:
+        query = query.where(orders.c.id == oid)
     if status:
         query = query.where(orders.c.status == status)
     result = []
@@ -139,7 +141,7 @@ def menu(conn, user):
 
 
 def available_items(conn, user, operations):
-    ids = {str(o["menu_item_id"]) for o in operations}
+    ids = {str(o["menu_item_id"]) for o in operations if "menu_item_id" in o}
     items = {
         str(r.id): r
         for r in conn.execute(
@@ -159,7 +161,21 @@ def available_items(conn, user, operations):
     return items
 
 
-def persist_draft(conn, user, session, source, text, operations, issues, recording_id=None):
+def versions_for(operations, tickets):
+    line_map = {i["id"]: t for t in tickets for i in t["items"]}
+    expected = {}
+    for op in operations:
+        if target := op.get("target_order_item_id"):
+            ticket = line_map.get(str(target))
+            if not ticket or ticket["status"] == "cancelled":
+                raise ApiError(422, "unknown_line", "Choose a current item from this table.")
+            expected[str(ticket["id"])] = ticket["version"]
+    return [{"id": k, "version": v} for k, v in expected.items()]
+
+
+def persist_draft(
+    conn, user, session, source, text, operations, issues, recording_id=None, expected_tickets=()
+):
     did = uuid4()
     conn.execute(
         insert(drafts).values(
@@ -175,7 +191,7 @@ def persist_draft(conn, user, session, source, text, operations, issues, recordi
             proposed_operations=operations,
             operations=operations,
             issues=issues,
-            expected_tickets=[],
+            expected_tickets=list(expected_tickets),
         )
     )
     event(
@@ -196,6 +212,36 @@ class OrderDraftService:
     async def extract(self, user, sid, text):
         with self.engine.connect() as conn:
             session_row(conn, user, sid, write=True)
+            tickets = ticket_rows(conn, user.restaurant_id, sid=sid)
+            lines = tuple(
+                SessionLine(
+                    target_order_item_id=i["id"],
+                    menu_item_id=i["menu_item_id"],
+                    name=i["name"],
+                    order_id=t["id"],
+                    order_version=t["version"],
+                    status=t["status"],
+                    quantity=i["quantity"],
+                    instructions=i["instructions"],
+                )
+                for t in tickets
+                if t["status"] != "cancelled"
+                for i in t["items"]
+            )
+            turns = tuple(
+                reversed(
+                    conn.scalars(
+                        select(drafts.c.text)
+                        .where(
+                            drafts.c.restaurant_id == user.restaurant_id,
+                            drafts.c.session_id == sid,
+                            drafts.c.status == "confirmed",
+                        )
+                        .order_by(drafts.c.created_at.desc())
+                        .limit(5)
+                    ).all()
+                )
+            )
             candidates = tuple(
                 MenuCandidate.model_validate(
                     {
@@ -209,11 +255,11 @@ class OrderDraftService:
                 for r in menu(conn, user)
             )
         result = await self.extractor.extract(
-            text, menu=candidates, lines=(), recent_confirmed_turns=()
+            text, menu=candidates, lines=lines, recent_confirmed_turns=turns
         )
-        if any(not isinstance(op, AddItem) for op in result.operations):
-            raise ApiError(422, "unsupported_operation", "Review this change before continuing.")
-        return result.model_dump(mode="json")
+        proposal = result.model_dump(mode="json")
+        proposal["expected_tickets"] = versions_for(proposal["operations"], tickets)
+        return proposal
 
     async def create_from_transcript(self, principal, draft: DraftInput):
         proposed = await self.extract(principal, draft.session_id, draft.text)
@@ -230,6 +276,7 @@ class OrderDraftService:
                 proposed["operations"],
                 proposed["issues"],
                 draft.recording_id,
+                proposed["expected_tickets"],
             )
 
 
@@ -259,62 +306,14 @@ def confirm(conn, user, did, key, body):
             "unresolved_draft",
             "Resolve all issues and add at least one item before confirming.",
         )
-    items = available_items(conn, user, row.operations)
-    lines = []
-    for op in row.operations:
-        item = items[op["menu_item_id"]]
-        lines.append(
-            {
-                "id": str(uuid4()),
-                "menu_item_id": str(item.id),
-                "name": item.names["en"],
-                "price_paise": item.price_paise,
-                "quantity": op["quantity"],
-                "instructions": op["instructions"],
-            }
-        )
-    oid = uuid4()
-    # The outbox references this ticket. Reserve a display number using a per-restaurant count
-    # while the restaurant write lock is held; tickets are retained for order history.
-    confirmed_at = now()
-    day = func.date(func.timezone("Asia/Kolkata", orders.c.confirmed_at))
-    number = 1 + conn.scalar(
-        select(func.count())
-        .select_from(orders)
-        .where(
-            orders.c.restaurant_id == user.restaurant_id,
-            day == func.date(func.timezone("Asia/Kolkata", confirmed_at)),
-        )
-    )
-    conn.execute(
-        insert(orders).values(
-            id=oid,
-            restaurant_id=user.restaurant_id,
-            session_id=session.id,
-            display_number=f"A-{number:03d}",
-            confirmed_at=confirmed_at,
-            source=row.source,
-            status="new",
-            version=1,
-            items=lines,
-            unacknowledged_changes=[],
-        )
-    )
+    from app.service.apply_order import apply
+
+    result = apply(conn, user, session, row, body["acknowledge_preparing_change"])
     conn.execute(
         update(drafts)
         .where(drafts.c.id == did, drafts.c.restaurant_id == user.restaurant_id)
         .values(status="confirmed", revision=row.revision + 1)
     )
-    event(
-        conn,
-        user.restaurant_id,
-        "order.created",
-        order_id=oid,
-        version=1,
-        session_id=session.id,
-        table_id=session.table_id,
-    )
-    result = {"draft_id": str(did), "tickets": [{"id": str(oid), "version": 1}]}
     conn.execute(
         insert(receipts).values(
             restaurant_id=user.restaurant_id,

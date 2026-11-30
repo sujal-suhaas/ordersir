@@ -9,8 +9,8 @@ from app.db import restaurant_tables
 from app.errors import ApiError
 from app.service import orders as service
 from app.service.catalog import Identity, require_role
-from app.service.draft_contract import AddItem, ContractModel, DraftInput, Quantity
-from app.service.order_tables import drafts, sessions
+from app.service.draft_contract import ContractModel, DraftInput, DraftOperation, Quantity
+from app.service.order_tables import drafts, orders, outbox, sessions
 
 router = APIRouter(prefix="/api/v1")
 Positive = Annotated[int, Field(gt=0, strict=True)]
@@ -44,7 +44,7 @@ class EditText(ContractModel):
 
 class EditOperations(ContractModel):
     revision: Positive
-    operations: list[AddItem]
+    operations: list[DraftOperation]
     resolved_issue_ids: list[UUID]
 
 
@@ -154,6 +154,7 @@ async def edit_draft(id: UUID, body: EditText | EditOperations, request: Request
                 "text": body.text,
                 "issues": parsed["issues"],
                 "operations": parsed["operations"],
+                "expected_tickets": parsed["expected_tickets"],
             }
         else:
             resolved = {str(issue) for issue in body.resolved_issue_ids}
@@ -165,6 +166,14 @@ async def edit_draft(id: UUID, body: EditText | EditOperations, request: Request
                 "operations": [op.model_dump(mode="json") for op in body.operations],
                 "issues": [issue for issue in row.issues if issue["id"] not in resolved],
             }
+            expected = service.versions_for(
+                values["operations"],
+                service.ticket_rows(conn, user.restaurant_id, sid=row.session_id),
+            )
+            prior_versions = {t["id"]: t["version"] for t in row.expected_tickets}
+            values["expected_tickets"] = [
+                {**t, "version": prior_versions.get(t["id"], t["version"])} for t in expected
+            ]
         service.available_items(conn, user, values["operations"])
         conn.execute(
             update(drafts)
@@ -186,5 +195,127 @@ def confirm_draft(
     require_role(user, {"waiter"})
     with request.app.state.engine.begin() as conn:
         result = service.confirm(conn, user, id, idempotency_key, body.model_dump())
+    background.add_task(request.app.state.outbox_wakeup.publish)
+    return result
+
+
+class Stage(ContractModel):
+    version: Positive
+    status: Literal["preparing", "ready", "served"]
+
+
+def current_ticket(conn, user, oid):
+    ticket = service.ticket_rows(conn, user.restaurant_id, oid=oid)
+    if not ticket:
+        raise service.missing()
+    return ticket[0]
+
+
+@router.patch("/orders/{id}/status")
+def advance(id: UUID, body: Stage, request: Request, user: Identity, background: BackgroundTasks):
+    require_role(user, {"kitchen"})
+    with request.app.state.engine.begin() as conn:
+        service.lock_restaurant(conn, user.restaurant_id)
+        ticket = current_ticket(conn, user, id)
+        if body.version != ticket["version"]:
+            raise ApiError(409, "stale_ticket", "Review the current ticket status.", ticket)
+        next_stage = {"new": "preparing", "preparing": "ready", "ready": "served"}.get(
+            ticket["status"]
+        )
+        if body.status != next_stage:
+            raise ApiError(409, "invalid_transition", "Choose the next kitchen stage.", ticket)
+        version = body.version + 1
+        conn.execute(
+            update(orders)
+            .where(orders.c.id == id, orders.c.restaurant_id == user.restaurant_id)
+            .values(status=body.status, version=version)
+        )
+        service.event(
+            conn,
+            user.restaurant_id,
+            "order.status_changed",
+            order_id=id,
+            session_id=ticket["session_id"],
+            table_id=ticket["table_id"],
+            version=version,
+        )
+        result = current_ticket(conn, user, id)
+    background.add_task(request.app.state.outbox_wakeup.publish)
+    return result
+
+
+@router.post("/orders/{id}/events/{event_id}/ack")
+def acknowledge(
+    id: UUID, event_id: UUID, request: Request, user: Identity, background: BackgroundTasks
+):
+    require_role(user, {"kitchen"})
+    with request.app.state.engine.begin() as conn:
+        service.lock_restaurant(conn, user.restaurant_id)
+        ticket = current_ticket(conn, user, id)
+        if not conn.scalar(
+            select(outbox.c.id).where(
+                outbox.c.id == event_id,
+                outbox.c.restaurant_id == user.restaurant_id,
+                outbox.c.order_id == id,
+                outbox.c.type.in_(["order.modified", "order.cancelled"]),
+            )
+        ):
+            raise service.missing()
+        changes = [c for c in ticket["unacknowledged_changes"] if c["event_id"] != str(event_id)]
+        if len(changes) == len(ticket["unacknowledged_changes"]):
+            return ticket
+        conn.execute(
+            update(orders)
+            .where(orders.c.id == id, orders.c.restaurant_id == user.restaurant_id)
+            .values(unacknowledged_changes=changes)
+        )
+        service.event(
+            conn,
+            user.restaurant_id,
+            "order.change_acknowledged",
+            order_id=id,
+            session_id=ticket["session_id"],
+            table_id=ticket["table_id"],
+            version=ticket["version"],
+        )
+        result = current_ticket(conn, user, id)
+    background.add_task(request.app.state.outbox_wakeup.publish)
+    return result
+
+
+@router.post("/sessions/{id}/end")
+def end_session(id: UUID, request: Request, user: Identity, background: BackgroundTasks):
+    require_role(user, {"waiter"})
+    with request.app.state.engine.begin() as conn:
+        service.lock_restaurant(conn, user.restaurant_id)
+        session = service.session_row(conn, user, id)
+        current = service.session_view(conn, user, session)
+        if session.status == "ended":
+            return current
+        if any(t["status"] in {"new", "preparing", "ready"} for t in current["tickets"]):
+            raise ApiError(
+                409,
+                "active_kitchen_tickets",
+                "Complete the active tickets before closing this table.",
+                current,
+            )
+        conn.execute(
+            update(sessions)
+            .where(sessions.c.id == id, sessions.c.restaurant_id == user.restaurant_id)
+            .values(status="ended", ended_at=service.now())
+        )
+        conn.execute(
+            update(drafts)
+            .where(
+                drafts.c.session_id == id,
+                drafts.c.restaurant_id == user.restaurant_id,
+                drafts.c.status == "pending_review",
+            )
+            .values(status="discarded", revision=drafts.c.revision + 1)
+        )
+        service.event(
+            conn, user.restaurant_id, "session.ended", session_id=id, table_id=session.table_id
+        )
+        result = service.session_view(conn, user, service.session_row(conn, user, id))
     background.add_task(request.app.state.outbox_wakeup.publish)
     return result

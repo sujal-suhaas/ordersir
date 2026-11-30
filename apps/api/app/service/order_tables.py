@@ -80,6 +80,7 @@ outbox = Table(
     Column("draft_id", Uuid, ForeignKey("order_drafts.id")),
     Column("order_id", Uuid, ForeignKey("orders.id")),
     Column("version", Integer),
+    Column("changes", JSONB),
     Index("outbox_restaurant_seq", "restaurant_id", "seq"),
 )
 receipts = Table(
