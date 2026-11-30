@@ -22,6 +22,16 @@ export function createFirstTicketFixtures() {
   >();
   const events: S["ServiceEvent"][] = [];
 
+  function emit(type: S["ServiceEvent"]["type"], ticket: S["Ticket"]) {
+    const event = fixture<S["EventPage"]>("change-events").events[0];
+    event.seq = ++kitchen.last_seq;
+    event.type = type;
+    event.order_id = ticket.id;
+    event.session_id = ticket.session_id;
+    event.version = ticket.version;
+    events.push(event);
+    for (const socket of sockets) socket.send(JSON.stringify(event));
+  }
   async function install(page: Page) {
     let role: S["Principal"]["role"] | undefined;
     let loseNext = false;
@@ -29,7 +39,7 @@ export function createFirstTicketFixtures() {
       socket.onMessage((frame) => {
         const auth = JSON.parse(String(frame));
         if (
-          role !== "kitchen" ||
+          (role !== "kitchen" && role !== "waiter") ||
           auth.type !== "authenticate" ||
           auth.access_token !==
             fixture<S["AuthSession"]>("waiter-login").access_token
@@ -77,28 +87,87 @@ export function createFirstTicketFixtures() {
           next_seq: kitchen.last_seq,
         });
       }
+      const ticket = kitchen.tickets.find((t) =>
+        path.startsWith("/orders/" + t.id + "/"),
+      );
+      if (ticket && role === "kitchen") {
+        if (path.endsWith("/status") && request.method() === "PATCH") {
+          const body = request.postDataJSON() as S["ChangeStatus"];
+          if (ticket.version !== body.version)
+            return respond(
+              {
+                code: "stale_ticket",
+                message: "Ticket changed.",
+                field_errors: {},
+                current: ticket,
+              },
+              409,
+            );
+          ticket.status = body.status;
+          ticket.version++;
+          emit("order.status_changed", ticket);
+          return respond(ticket);
+        }
+        if (path.endsWith("/ack") && request.method() === "POST") {
+          ticket.unacknowledged_changes = ticket.unacknowledged_changes.filter(
+            (change) => !path.includes("/" + change.event_id + "/"),
+          );
+          ticket.version++;
+          emit("order.change_acknowledged", ticket);
+          return respond(ticket);
+        }
+      }
       if (role !== "waiter") return reject(403, "Waiter access required.");
       if (path === "/tables") {
         const tables = fixture<S["TableList"]>("tables");
-        tables.tables[0].active_session_id = session?.id ?? null;
+        tables.tables[0].active_session_id =
+          session?.status === "active" ? session.id : null;
         return respond(tables);
       }
       if (path === "/menu/items") return respond(menu);
       if (path.startsWith("/tables/") && path.endsWith("/sessions")) {
-        if (session) return reject(409, "Table already occupied.");
+        if (session?.status === "active")
+          return reject(409, "Table already occupied.");
         session = fixture<S["TableSession"]>("started-session");
         session.guest_count = request.postDataJSON().guest_count;
         return respond(session, 201);
       }
       if (session && path === "/sessions/" + session.id)
         return respond(session);
+      if (session && path === "/sessions/" + session.id + "/end") {
+        if (
+          session.tickets.some((t) =>
+            ["new", "preparing", "ready"].includes(t.status),
+          )
+        )
+          return respond(
+            {
+              code: "active_kitchen_tickets",
+              message: "Complete active kitchen tickets before closing.",
+              field_errors: {},
+              current: session,
+            },
+            409,
+          );
+        session.status = "ended";
+        session.ended_at = new Date().toISOString();
+        if (draft?.status === "pending_review") draft.status = "discarded";
+        return respond(session);
+      }
       if (session && path === "/sessions/" + session.id + "/drafts") {
         const body = request.postDataJSON() as S["CreateDraft"];
         draft = fixture<S["Draft"]>(
           body.source !== "manual" && body.text === "one biryani"
             ? "ambiguous-draft"
-            : "first-draft",
+            : body.source !== "manual" &&
+                body.text.includes("change the chicken biryani")
+              ? "replacement-draft"
+              : "first-draft",
         );
+        if (draft.expected_tickets.length)
+          draft.expected_tickets = [
+            { id: session.tickets[0].id, version: session.tickets[0].version },
+          ];
         draft.source = body.source;
         if (body.source === "manual") {
           draft.text = "";
@@ -127,7 +196,16 @@ export function createFirstTicketFixtures() {
           draft.issues = draft.issues.filter(
             (issue) => !edit.resolved_issue_ids.includes(issue.id),
           );
-        } else draft.text = edit.text;
+        } else {
+          draft.text = edit.text;
+          if (draft.expected_tickets.length && session) {
+            draft.expected_tickets = draft.expected_tickets.map((ref) => ({
+              id: ref.id,
+              version: session!.tickets.find((ticket) => ticket.id === ref.id)!
+                .version,
+            }));
+          }
+        }
         draft.revision++;
         return respond(draft);
       }
@@ -148,6 +226,54 @@ export function createFirstTicketFixtures() {
           !draft.operations.length
         )
           return reject(409, "Review this draft before sending.");
+        const replacement = draft.operations.find(
+          (op) => op.type === "replace_item",
+        );
+        if (replacement) {
+          const original = session.tickets.find((t) =>
+            t.items.some(
+              (item) => item.id === replacement.target_order_item_id,
+            ),
+          )!;
+          if (draft.expected_tickets[0].version !== original.version)
+            return respond(
+              {
+                code: "stale_ticket",
+                message: "Ticket changed.",
+                field_errors: {},
+                current: original,
+              },
+              409,
+            );
+          if (
+            original.status === "preparing" &&
+            !body.acknowledge_preparing_change
+          )
+            return respond(
+              {
+                ...fixture<S["ConflictError"]>("preparing-warning"),
+                current: original,
+              },
+              409,
+            );
+          const changed =
+            fixture<S["KitchenQueue"]>("kitchen-changed").tickets[0];
+          original.items = changed.items;
+          original.unacknowledged_changes = changed.unacknowledged_changes;
+          original.version++;
+          draft.status = "confirmed";
+          emit("order.modified", original);
+          const result = {
+            draft_id: draft.id,
+            tickets: [{ id: original.id, version: original.version }],
+          };
+          receipts.set(key, {
+            draftId: draft.id,
+            revision: body.revision,
+            result,
+          });
+          return respond(result);
+        }
         const ticket = fixture<S["KitchenQueue"]>("kitchen-first").tickets[0];
         ticket.source = draft.source;
         ticket.items = draft.operations.map((op, i) => {
@@ -167,13 +293,7 @@ export function createFirstTicketFixtures() {
         draft.status = "confirmed";
         kitchen.tickets.push(ticket);
         session.tickets.push(ticket);
-        const event = fixture<S["EventPage"]>("change-events").events[0];
-        event.seq = ++kitchen.last_seq;
-        event.type = "order.created";
-        event.order_id = ticket.id;
-        event.version = ticket.version;
-        events.push(event);
-        for (const socket of sockets) socket.send(JSON.stringify(event));
+        emit("order.created", ticket);
         const result = fixture<S["ConfirmedTickets"]>("confirmation");
         result.draft_id = draft.id;
         result.tickets = [{ id: ticket.id, version: ticket.version }];

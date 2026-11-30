@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Armchair,
@@ -19,6 +19,8 @@ import { useSearchParams } from "react-router";
 import { OrderTicket, TableOrder, TableStart } from "./TableOrder";
 import { useKitchenFeed } from "./kitchenFeed";
 import "./orders.css";
+import { TicketActions, TicketDetail } from "./TicketLifecycle";
+import "./lifecycle.css";
 import { ServiceNotices, useConfig } from "../../shared/ServiceNotices";
 
 type Schema = components["schemas"];
@@ -167,11 +169,28 @@ const lanes = [
 
 export function Kitchen() {
   const [active, setActive] = useState<"new" | "preparing" | "ready">("new");
+  const [showHistory, setShowHistory] = useState(false);
+  const [detailId, setDetailId] = useState("");
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const queue = useQuery({
     queryKey: ["staff", "kitchen"],
     queryFn: ({ signal }) => readStaff("/kitchen/orders", signal),
   });
   const connection = useKitchenFeed();
+  const detail = queue.data?.tickets.find((ticket) => ticket.id === detailId);
+  function ticketCard(ticket: Schema["Ticket"]) {
+    return (
+      <OrderTicket ticket={ticket} key={ticket.id}>
+        <TicketActions
+          ticket={ticket}
+          onOpen={() => {
+            trigger.current = document.activeElement as HTMLButtonElement;
+            setDetailId(ticket.id);
+          }}
+        />
+      </OrderTicket>
+    );
+  }
   return (
     <div className="workspace kitchen">
       <Heading icon={<ChefHat />} subtitle={connection}>
@@ -184,54 +203,96 @@ export function Kitchen() {
       />
       {queue.data && (
         <>
-          <div className="lane-switch" aria-label="Ticket stage">
-            {lanes.map(({ status, label }) => (
-              <button
-                key={status}
-                onClick={() => setActive(status)}
-                aria-pressed={active === status}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="board-views">
+            <button
+              aria-pressed={!showHistory}
+              onClick={() => setShowHistory(false)}
+            >
+              Active tickets
+            </button>
+            <button
+              aria-pressed={showHistory}
+              onClick={() => setShowHistory(true)}
+            >
+              History
+            </button>
           </div>
-          <div className="lanes">
-            {lanes.map(({ status, label, icon: Icon }) => {
-              const tickets = queue.data.tickets.filter(
-                (ticket) => ticket.status === status,
-              );
-              return (
-                <section
-                  className={`lane ${status} ${active === status ? "active" : ""}`}
-                  key={status}
-                  aria-label={`${label} tickets`}
-                >
-                  <header>
-                    <Icon size={19} />
-                    <h2>{label}</h2>
-                    <span>{tickets.length}</span>
-                  </header>
-                  {tickets.length ? (
-                    tickets.map((ticket) => (
-                      <OrderTicket key={ticket.id} ticket={ticket} />
-                    ))
-                  ) : (
-                    <div className="empty-lane">
-                      <ReceiptText size={32} strokeWidth={1.4} />
-                      <h3>No {status} tickets</h3>
-                      <p>
-                        {status === "new"
-                          ? "Confirmed orders appear here."
-                          : status === "preparing"
-                            ? "Tickets appear here during prep."
-                            : "Finished tickets appear here."}
-                      </p>
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+          {showHistory ? (
+            <section className="ticket-history">
+              <h2>Served tickets</h2>
+              {queue.data.tickets.some((t) => t.status === "served") ? (
+                queue.data.tickets
+                  .filter((t) => t.status === "served")
+                  .map(ticketCard)
+              ) : (
+                <p>No served tickets.</p>
+              )}
+            </section>
+          ) : (
+            <>
+              <div className="lane-switch" aria-label="Ticket stage">
+                {lanes.map(({ status, label }) => (
+                  <button
+                    key={status}
+                    onClick={() => setActive(status)}
+                    aria-pressed={active === status}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="lanes">
+                {lanes.map(({ status, label, icon: Icon }) => {
+                  const tickets = queue.data.tickets.filter(
+                    (ticket) => ticket.status === status,
+                  );
+                  return (
+                    <section
+                      className={`lane ${status} ${active === status ? "active" : ""}`}
+                      key={status}
+                      aria-label={`${label} tickets`}
+                    >
+                      <header>
+                        <Icon size={19} />
+                        <h2>{label}</h2>
+                        <span>{tickets.length}</span>
+                      </header>
+                      {tickets.length ? (
+                        tickets.map(ticketCard)
+                      ) : (
+                        <div className="empty-lane">
+                          <ReceiptText size={32} strokeWidth={1.4} />
+                          <h3>No {status} tickets</h3>
+                          <p>
+                            {status === "new"
+                              ? "Confirmed orders appear here."
+                              : status === "preparing"
+                                ? "Tickets appear here during prep."
+                                : "Finished tickets appear here."}
+                          </p>
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          {detail && (
+            <TicketDetail
+              ticket={detail}
+              onClose={() => {
+                setDetailId("");
+                requestAnimationFrame(() => {
+                  if (trigger.current?.isConnected) trigger.current.focus();
+                  else
+                    document
+                      .querySelector<HTMLButtonElement>(".board-views button")
+                      ?.focus();
+                });
+              }}
+            />
+          )}
         </>
       )}
     </div>

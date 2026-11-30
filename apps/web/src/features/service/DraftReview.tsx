@@ -27,13 +27,18 @@ const newLine = (id: string): Line => ({
 export function DraftReview({
   initial,
   menu,
+  tickets,
   onSent,
 }: {
   initial: Models["Draft"];
   menu: Models["MenuItem"][];
+  tickets: Models["Ticket"][];
   onSent: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
+  const [warning, setWarning] = useState("");
+  const [ack, setAck] = useState(false);
+  const [stale, setStale] = useState(false);
   const [lines, setLines] = useState(
     initial.operations.filter((op): op is Line => op.type === "add_item"),
   );
@@ -58,7 +63,17 @@ export function DraftReview({
   const remaining = draft.issues.filter(
     (issue) => !resolved.includes(issue.id),
   );
-  const unsupported = draft.operations.some((op) => op.type !== "add_item");
+  const changes = draft.operations.filter((op) => op.type !== "add_item");
+  const targets = tickets.flatMap((ticket) =>
+    ticket.items.map((item) => ({ item, ticket })),
+  );
+  const affectsTerminal = changes.some((op) =>
+    targets.some(
+      (t) =>
+        t.item.id === op.target_order_item_id &&
+        ["ready", "served"].includes(t.ticket.status),
+    ),
+  );
   const invalid = lines.some(
     (line) =>
       !Number.isInteger(line.quantity) ||
@@ -67,6 +82,9 @@ export function DraftReview({
   );
   function apply(next: Models["Draft"]) {
     setDraft(next);
+    setWarning("");
+    setAck(false);
+    setStale(false);
     setLines(
       next.operations.filter((op): op is Line => op.type === "add_item"),
     );
@@ -76,6 +94,8 @@ export function DraftReview({
     setEditingText(false);
   }
   function change(next: Line[]) {
+    setWarning("");
+    setAck(false);
     setLines(next);
     setDirty(true);
     setError("");
@@ -88,7 +108,19 @@ export function DraftReview({
     try {
       await action();
     } catch (reason) {
-      if (reason instanceof StaffRequestError && reason.status === 409) {
+      if (
+        reason instanceof StaffRequestError &&
+        reason.code === "preparing_acknowledgment_required"
+      ) {
+        setWarning(reason.message);
+        setAck(false);
+      } else if (
+        reason instanceof StaffRequestError &&
+        reason.code === "stale_ticket"
+      ) {
+        setStale(true);
+        setError(reason.message);
+      } else if (reason instanceof StaffRequestError && reason.status === 409) {
         try {
           const latest = await getDraft(draft.id);
           if (latest.status === "confirmed") {
@@ -118,19 +150,14 @@ export function DraftReview({
     if (dirty) {
       reviewed = await editDraft(draft.id, {
         revision: draft.revision,
-        operations: lines,
+        operations: [...lines, ...changes],
         resolved_issue_ids: resolved,
       });
       apply(reviewed);
-      if (
-        reviewed.issues.length ||
-        !reviewed.operations.length ||
-        reviewed.operations.some((op) => op.type !== "add_item")
-      )
-        return;
+      if (reviewed.issues.length || !reviewed.operations.length) return;
     }
     setUncertain(true);
-    await confirmDraft(reviewed.id, reviewed.revision);
+    await confirmDraft(reviewed.id, reviewed.revision, ack);
     onSent();
   }
   function resolve(issueId: string, itemId?: string) {
@@ -153,11 +180,12 @@ export function DraftReview({
     );
   const blocked =
     busy ||
-    !lines.length ||
+    (!lines.length && !changes.length) ||
     invalid ||
     !!remaining.length ||
     editingText ||
-    unsupported;
+    stale ||
+    (!!warning && !ack);
   return (
     <section className="review-form" aria-label="Draft review">
       <div className="flow-title">
@@ -165,7 +193,11 @@ export function DraftReview({
         <h2 ref={title} tabIndex={-1}>
           Review order
         </h2>
-        <p>Check each dish before sending it to the kitchen.</p>
+        <p>
+          {changes.length
+            ? "Review the proposed changes before updating the kitchen."
+            : "Check each dish before sending it to the kitchen."}
+        </p>
       </div>
       <fieldset disabled={busy || uncertain} className="review-editors">
         {draft.source !== "manual" && (
@@ -245,6 +277,34 @@ export function DraftReview({
               Check “{issue.mention}”
             </h3>
             <p>{issue.message}</p>
+            {issue.target_order_item_ids.length > 0 && (
+              <div className="target-choices">
+                <p>
+                  Specify the dish and ticket in the transcript to review the
+                  change.
+                </p>
+                <ul>
+                  {targets
+                    .filter((row) =>
+                      issue.target_order_item_ids.includes(row.item.id),
+                    )
+                    .map(({ item, ticket }) => (
+                      <li key={item.id}>
+                        {ticket.display_number} · {item.quantity} × {item.name}
+                      </li>
+                    ))}
+                </ul>
+                <button
+                  className="secondary-action"
+                  onClick={() => {
+                    setTranscript(draft.text);
+                    setEditingText(true);
+                  }}
+                >
+                  Correct transcript
+                </button>
+              </div>
+            )}
             <div className="flow-actions">
               {issue.candidate_menu_item_ids.map((id) => {
                 const candidate = menu.find(
@@ -268,12 +328,64 @@ export function DraftReview({
             </div>
           </section>
         ))}
+        {changes.length > 0 && (
+          <section className="order-card">
+            <div className="section-title">
+              <h3>Ticket changes</h3>
+            </div>
+            {changes.map((op, i) => {
+              const target = targets.find(
+                (row) => row.item.id === op.target_order_item_id,
+              );
+              const replacement =
+                "menu_item_id" in op
+                  ? menu.find((x) => x.id === op.menu_item_id)?.name
+                  : undefined;
+              return (
+                <div className="change-proposal" key={i}>
+                  <strong>{target?.item.name || "Previously sent dish"}</strong>
+                  <p>
+                    {op.type === "replace_item"
+                      ? "Replace with " +
+                        op.quantity +
+                        " × " +
+                        (replacement ?? "Menu item")
+                      : op.type === "remove_item"
+                        ? "Remove from ticket"
+                        : op.type === "change_quantity"
+                          ? "Change quantity to " + op.quantity
+                          : "Update instructions"}
+                  </p>
+                  {"instructions" in op && (
+                    <p>
+                      {op.instructions ||
+                        (op.type === "set_instructions"
+                          ? "Clear cooking instructions"
+                          : "")}
+                    </p>
+                  )}
+                  {target && (
+                    <small>
+                      {target.ticket.display_number} · {target.ticket.status}
+                    </small>
+                  )}
+                </div>
+              );
+            })}
+            {affectsTerminal && (
+              <p className="terminal-notice">
+                Ready and served tickets keep their original items. A
+                replacement will go to the kitchen on a new ticket.
+              </p>
+            )}
+          </section>
+        )}
         <section className="order-card">
           <div className="section-title">
-            <h3>Dishes</h3>
+            <h3>{changes.length ? "Additional dishes" : "Dishes"}</h3>
             <span className="count-chip">{lines.length}</span>
           </div>
-          {lines.length === 0 && (
+          {lines.length === 0 && !changes.length && (
             <p className="order-pad">
               Choose a menu item or resolve a mention to add a dish.
             </p>
@@ -351,11 +463,43 @@ export function DraftReview({
           Enter a whole quantity between 1 and 50 for every dish.
         </p>
       )}
-      {unsupported && (
-        <p role="alert" className="inline-error">
-          This draft contains changes to a sent ticket. Review it in the ticket
-          change workflow.
-        </p>
+      {warning && (
+        <div className="change-alert" role="alert">
+          <h3>Ticket is preparing</h3>
+          <p>{warning}</p>
+          <label className="ack-warning">
+            <input
+              type="checkbox"
+              disabled={busy || uncertain}
+              checked={ack}
+              onChange={(e) => setAck(e.target.checked)}
+            />
+            I acknowledge the change to a preparing ticket
+          </label>
+        </div>
+      )}
+      {stale && (
+        <button
+          className="secondary-action"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              const latest = await getDraft(draft.id);
+              if (latest.status === "confirmed") {
+                onSent();
+                return;
+              }
+              apply(
+                await editDraft(latest.id, {
+                  revision: latest.revision,
+                  text: latest.text,
+                }),
+              );
+            })
+          }
+        >
+          Refresh draft for review
+        </button>
       )}
       {error && (
         <p role="alert" className="inline-error">
@@ -368,7 +512,7 @@ export function DraftReview({
             ? "Delivery is unconfirmed. Retry to check the same ticket."
             : remaining.length
               ? "Resolve all flagged mentions before sending."
-              : lines.length
+              : lines.length || changes.length
                 ? "Only confirmed dishes appear in the kitchen."
                 : "Add a dish before sending."}
         </p>

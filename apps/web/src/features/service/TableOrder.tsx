@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import {
@@ -12,9 +12,10 @@ import {
   ReceiptText,
   Users,
 } from "lucide-react";
-import { queries, readStaff } from "../entry/session";
+import { queries, readStaff, StaffRequestError } from "../entry/session";
 import {
   createDraft,
+  endSession,
   failure,
   getDraft,
   getSession,
@@ -22,6 +23,7 @@ import {
   type Models,
 } from "./orderApi";
 import { MenuPicker } from "./MenuPicker";
+import { useKitchenFeed } from "./kitchenFeed";
 import { DraftReview } from "./DraftReview";
 
 export function TableStart({
@@ -96,7 +98,13 @@ export function TableStart({
   );
 }
 
-function OrderTicket({ ticket }: { ticket: Models["Ticket"] }) {
+function OrderTicket({
+  ticket,
+  children,
+}: {
+  ticket: Models["Ticket"];
+  children?: ReactNode;
+}) {
   const time = new Date(ticket.confirmed_at);
   return (
     <article
@@ -129,6 +137,7 @@ function OrderTicket({ ticket }: { ticket: Models["Ticket"] }) {
           </li>
         ))}
       </ul>
+      {children}
     </article>
   );
 }
@@ -139,6 +148,29 @@ const sample = "two chicken lollipops and one chicken biryani";
 export function TableOrder({ id, back }: { id: string; back: () => void }) {
   const [params, setParams] = useSearchParams();
   const draftId = params.get("draft") || "";
+  const connection = useKitchenFeed(id);
+  const [closing, setClosing] = useState(false);
+  const [closeError, setCloseError] = useState("");
+  const [blockedClose, setBlockedClose] = useState(false);
+  async function closeTable() {
+    if (closing) return;
+    setClosing(true);
+    setCloseError("");
+    setBlockedClose(false);
+    try {
+      await endSession(id);
+      await queries.invalidateQueries({ queryKey: ["staff", "tables"] });
+      back();
+    } catch (e) {
+      const current = e instanceof StaffRequestError ? e.current : undefined;
+      if (current && "table_label" in current && "guest_count" in current) {
+        queries.setQueryData(["staff", "session", id], current);
+        setBlockedClose(true);
+      } else setCloseError(failure(e));
+    } finally {
+      setClosing(false);
+    }
+  }
   const session = useQuery({
     queryKey: ["staff", "session", id],
     queryFn: ({ signal }) => getSession(id, signal),
@@ -147,6 +179,10 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
     queryKey: ["staff", "menu"],
     queryFn: ({ signal }) => readStaff("/menu/items", signal),
   });
+  const blockers =
+    session.data?.tickets.filter((t) =>
+      ["new", "preparing", "ready"].includes(t.status),
+    ) ?? [];
   const draft = useQuery({
     queryKey: ["staff", "draft", draftId],
     enabled: !!draftId,
@@ -197,6 +233,7 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
     session.isPending || menu.isPending || (draftId && draft.isPending);
   const loadError = session.error || menu.error || (draftId && draft.error);
   function orderMore() {
+    setBlockedClose(false);
     setParams({ session: id });
     setMode(null);
     setError("");
@@ -266,6 +303,7 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
                 key={reviewDraft.id}
                 initial={reviewDraft}
                 menu={menu.data.items}
+                tickets={session.data.tickets}
                 onSent={finish}
               />
             ) : (
@@ -368,7 +406,7 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
                           <label>
                             Transcript
                             <textarea
-                            aria-label="Transcript"
+                              aria-label="Transcript"
                               rows={3}
                               value={text}
                               required
@@ -405,6 +443,31 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
               {session.data.tickets.map((ticket) => (
                 <OrderTicket key={ticket.id} ticket={ticket} />
               ))}
+            </section>
+          )}
+          {session.data.status === "active" && (
+            <section className="end-table">
+              <p>{connection}</p>
+              {blockedClose && blockers.length > 0 && (
+                <p className="inline-error" role="alert">
+                  Complete active kitchen tickets before closing.{" "}
+                  {blockers
+                    .map((t) => t.display_number + " (" + t.status + ")")
+                    .join(", ")}
+                </p>
+              )}
+              {closeError && (
+                <p className="inline-error" role="alert">
+                  {closeError}
+                </p>
+              )}
+              <button
+                className="secondary-action"
+                disabled={closing}
+                onClick={() => void closeTable()}
+              >
+                End session
+              </button>
             </section>
           )}
         </>

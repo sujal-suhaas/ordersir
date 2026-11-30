@@ -35,15 +35,26 @@ export const editDraft = (id: string, body: Models["EditDraft"]) =>
   staffRequest((headers) =>
     api.PATCH("/drafts/{id}", { headers, params: { path: { id } }, body }),
   );
-export const confirmDraft = (id: string, revision: number) =>
+export const confirmDraft = (
+  id: string,
+  revision: number,
+  acknowledgePreparing = false,
+) =>
   staffRequest((headers) =>
     api.POST("/drafts/{id}/confirm", {
       headers,
       params: {
         path: { id },
-        header: { "Idempotency-Key": "confirm-" + id + "-" + revision },
+        header: {
+          "Idempotency-Key":
+            "confirm-" +
+            id +
+            "-" +
+            revision +
+            (acknowledgePreparing ? "-ack" : ""),
+        },
       },
-      body: { revision, acknowledge_preparing_change: false },
+      body: { revision, acknowledge_preparing_change: acknowledgePreparing },
     }),
   );
 export const getEvents = (after: number, signal: AbortSignal) =>
@@ -60,3 +71,26 @@ export const failure = (error: unknown) =>
     : error instanceof Error
       ? error.message
       : "The request failed. Try again.";
+
+export const advanceTicket = (
+  ticket: Models["Ticket"],
+  status: Models["ChangeStatus"]["status"],
+) =>
+  staffRequest((headers) =>
+    api.PATCH("/orders/{id}/status", {
+      headers,
+      params: { path: { id: ticket.id } },
+      body: { status, version: ticket.version },
+    }),
+  );
+export const acknowledgeChange = (id: string, eventId: string) =>
+  staffRequest((headers) =>
+    api.POST("/orders/{id}/events/{event_id}/ack", {
+      headers,
+      params: { path: { id, event_id: eventId } },
+    }),
+  );
+export const endSession = (id: string) =>
+  staffRequest((headers) =>
+    api.POST("/sessions/{id}/end", { headers, params: { path: { id } } }),
+  );

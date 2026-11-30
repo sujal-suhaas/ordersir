@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { queries, restoreSession, useSession } from "../entry/session";
 import { getEvents, type Models } from "./orderApi";
 
-export function useKitchenFeed() {
+export function useKitchenFeed(sessionId?: string) {
   const session = useSession();
   const token = session?.access_token;
   const restaurant = session?.principal.restaurant_id;
@@ -16,7 +16,9 @@ export function useKitchenFeed() {
     let connectedOnce = false;
     let lastSeen = 0;
     const controller = new AbortController();
-    const key = ["staff", "kitchen"];
+    const key = sessionId
+      ? ["staff", "session", sessionId]
+      : ["staff", "kitchen"];
     const reload = () => queries.invalidateQueries({ queryKey: key });
     async function recover(connection: WebSocket, after: number) {
       const current = () =>
@@ -39,7 +41,10 @@ export function useKitchenFeed() {
           throw new Error("Snapshot unavailable");
         lastSeen = Math.max(
           lastSeen,
-          queries.getQueryData<Models["KitchenQueue"]>(key)?.last_seq ?? 0,
+          sessionId
+            ? 0
+            : (queries.getQueryData<Models["KitchenQueue"]>(key)?.last_seq ??
+                0),
         );
         connectedOnce = true;
         failures = 0;
@@ -49,7 +54,7 @@ export function useKitchenFeed() {
       }
     }
     function connect() {
-      if (stopped) return;
+      if (stopped || offline) return;
       const url = new URL("/ws", window.location.href);
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       const connection = new WebSocket(url);
@@ -80,7 +85,10 @@ export function useKitchenFeed() {
         )
           return;
         lastSeen = event.seq;
-        if (event.type.startsWith("order.")) {
+        if (
+          (!sessionId || event.session_id === sessionId) &&
+          (event.type.startsWith("order.") || event.type === "session.ended")
+        ) {
           void reload().then(() => {
             if (
               !stopped &&
@@ -92,7 +100,7 @@ export function useKitchenFeed() {
         }
       };
       connection.onclose = async (event) => {
-        if (stopped) return;
+        if (stopped || connection !== socket) return;
         setStatus("Live updates disconnected · reconnecting");
         if (event.code === 1008) {
           try {
@@ -101,20 +109,37 @@ export function useKitchenFeed() {
             /* Retry when the connection returns. */
           }
         }
-        if (!stopped)
+        if (!stopped && !offline)
           timer = setTimeout(
             connect,
             Math.min(1000 * 2 ** Math.min(failures++, 4), 15000),
           );
       };
     }
+    let offline = !navigator.onLine;
+    const disconnect = () => {
+      offline = true;
+      clearTimeout(timer);
+      socket?.close();
+      setStatus("Live updates disconnected · reconnecting");
+    };
+    const resume = () => {
+      if (!offline) return;
+      offline = false;
+      clearTimeout(timer);
+      connect();
+    };
+    window.addEventListener("offline", disconnect);
+    window.addEventListener("online", resume);
     connect();
     return () => {
       stopped = true;
+      window.removeEventListener("offline", disconnect);
+      window.removeEventListener("online", resume);
       clearTimeout(timer);
       controller.abort();
       socket?.close();
     };
-  }, [token, restaurant]);
+  }, [token, restaurant, sessionId]);
   return status;
 }
