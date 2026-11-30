@@ -4,8 +4,8 @@
 
 ## Current checkpoint
 
-- OS-01 landed on `main` in [PR #1](https://github.com/sujal-suhaas/ordersir/pull/1). The keyless scaffold builds, serves the OrderSir heading on port 3000, and checks PostgreSQL readiness.
-- **Next actions:** OS-02 (backend) and OS-03 (frontend) are claimed in separate worktrees. OS-03 can start on contract fixtures and needs OS-02 for its live check. OS-04 qualifies the first complete three-role judge flow.
+- The three demo roles and staff PIN login are live on `main`. The OS-04 public clean-clone run passed on a new database with all optional keys absent.
+- **Next actions:** OS-05 and OS-06 are claimed. Build the reviewed first-order flow in paired API and web tickets. The live OS-06 browser check depends on OS-05.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -23,11 +23,11 @@
 | Ticket | Owner | Branch | Start blockers | Live check before merge | Status | PR / landing SHA |
 | --- | --- | --- | --- | --- | --- | --- |
 | [OS-01](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-01-scaffold-the-project-and-freeze-the-shared-contract) | Lead | `chore/os-01-project-scaffold` | 48cf8e9 | — | MERGED | [#1](https://github.com/sujal-suhaas/ordersir/pull/1) / [462d765](https://github.com/sujal-suhaas/ordersir/commit/462d765) |
-| [OS-02](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-02-open-a-seeded-restaurant-through-the-api) | Backend | `feat/backend/os-02-demo-access` | OS-01 | — | IN_PROGRESS | — |
-| [OS-03](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-03-enter-the-three-demo-views-from-the-browser) | Frontend | `feat/frontend/os-03-demo-entry` | OS-01 | OS-02 | IN_PROGRESS | — |
-| [OS-04](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-04-prove-the-keyless-launch-from-a-clean-clone) | Lead | `test/os-04-keyless-launch` | OS-01, OS-02, OS-03 | — | BLOCKED | — |
-| [OS-05](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-05-confirm-the-first-reviewed-order-through-the-api) | Backend | `feat/backend/os-05-first-ticket` | OS-04 | — | BLOCKED | — |
-| [OS-06](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-06-review-and-send-the-first-order-in-the-browser) | Frontend | `feat/frontend/os-06-first-ticket` | OS-04 | OS-05 | BLOCKED | — |
+| [OS-02](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-02-open-a-seeded-restaurant-through-the-api) | Backend | `feat/backend/os-02-demo-access` | OS-01 | — | MERGED | [#2](https://github.com/sujal-suhaas/ordersir/pull/2) / `9586fc1` |
+| [OS-03](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-03-enter-the-three-demo-views-from-the-browser) | Frontend | `feat/frontend/os-03-demo-entry` | OS-01 | OS-02 | MERGED | [#3](https://github.com/sujal-suhaas/ordersir/pull/3) / `f814f09` |
+| [OS-04](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-04-prove-the-keyless-launch-from-a-clean-clone) | Lead | `test/os-04-keyless-launch` | OS-01, OS-02, OS-03 | — | MERGED | [#4](https://github.com/sujal-suhaas/ordersir/pull/4) / `51d80ec` |
+| [OS-05](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-05-confirm-the-first-reviewed-order-through-the-api) | Backend | `feat/backend/os-05-first-ticket` | OS-04 | — | IN_PROGRESS | — |
+| [OS-06](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-06-review-and-send-the-first-order-in-the-browser) | Frontend | `feat/frontend/os-06-first-ticket` | OS-04 | OS-05 | IN_PROGRESS | — |
 | [OS-07](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-07-change-orders-and-close-the-table-through-the-api) | Backend | `feat/backend/os-07-ticket-lifecycle` | OS-05 | — | BLOCKED | — |
 | [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | BLOCKED | — |
 | [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | BLOCKED | — |
@@ -58,3 +58,9 @@ Verification on the PR head with no `.env`:
 - `docker compose config --quiet` and `docker compose up --build -d --wait` passed. Both services were healthy, only app port 3000 was published, and the readiness endpoint returned `{"status":"ok"}`. Chromium rendered the OrderSir heading without page errors. The served stylesheet included the expected Tailwind utility.
 - API `python -m pytest -p no:cacheprovider -q` passed 13 tests. Ruff passed. The web build, typecheck, lint and both Playwright multipart request tests passed. Regeneration reproduced the checked-in TypeScript types.
 - The first runnable screen is the scaffold. Demo logins and seeded role screens belong to OS-02 and OS-03, followed by the clean-clone acceptance run in OS-04.
+
+### OS-02 to OS-04 · 2026-11-30 · MERGED
+
+- **OS-02.** PostgreSQL 16 full API suite passed 23 tests. Coverage includes repeatable seed, 40 dishes and eight tables, role and tenant isolation, login/refresh/logout, disabled demo mode and role deep links.
+- **OS-03.** Five fixture browser journeys passed, plus two upload serialization tests. The packaged app passed all four live entry journeys on OS-02. Visual checks covered 360–1280 px layouts, keyboard focus, touch targets and reduced motion.
+- **OS-04.** Fresh public checkout at `2c1a85d`, no `.env`, new Compose volumes. `python scripts/check_launch.py` with installed Edge Chromium completed successfully. Both containers were healthy. Port 3000 served OrderSir, health returned `{"status":"ok"}` and all three provider states were keyless. Four live browser journeys passed in 13.7 seconds. Demo roles and normal waiter PIN are documented in the [README](README.md).
