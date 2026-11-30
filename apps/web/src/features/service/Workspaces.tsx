@@ -15,6 +15,10 @@ import {
 } from "lucide-react";
 import type { components } from "../../shared/api.generated";
 import { readStaff } from "../entry/session";
+import { useSearchParams } from "react-router";
+import { OrderTicket, TableOrder, TableStart } from "./TableOrder";
+import { useKitchenFeed } from "./kitchenFeed";
+import "./orders.css";
 import { ServiceNotices, useConfig } from "../../shared/ServiceNotices";
 
 type Schema = components["schemas"];
@@ -78,6 +82,12 @@ export function Waiter() {
   const [selectedId, setSelectedId] = useState("");
   const selected = tables.data?.tables.find((table) => table.id === selectedId);
   const config = useConfig();
+  const [params, setParams] = useSearchParams();
+  const sessionId = params.get("session");
+  if (sessionId)
+    return (
+      <TableOrder key={sessionId} id={sessionId} back={() => setParams({})} />
+    );
   return (
     <div className="workspace waiter">
       <Heading icon={<Grid2X2 />} subtitle="Select a table to see its details.">
@@ -138,20 +148,11 @@ export function Waiter() {
         </div>
       </section>
       {selected && (
-        <section
-          className="selected-card"
-          aria-label="Selected table"
-          aria-live="polite"
-        >
-          <Armchair size={24} />
-          <div>
-            <h2>Table {selected.label}</h2>
-            <p>
-              {selected.capacity} seats · {stateOf(selected)}
-            </p>
-          </div>
-          <CircleCheck size={20} />
-        </section>
+        <TableStart
+          key={selected.id}
+          table={selected}
+          onOpen={(id) => setParams({ session: id })}
+        />
       )}
       {config.data && <ServiceNotices config={config.data} />}
     </div>
@@ -170,9 +171,10 @@ export function Kitchen() {
     queryKey: ["staff", "kitchen"],
     queryFn: ({ signal }) => readStaff("/kitchen/orders", signal),
   });
+  const connection = useKitchenFeed();
   return (
     <div className="workspace kitchen">
-      <Heading icon={<ChefHat />} subtitle="Queue snapshot · live updates are off.">
+      <Heading icon={<ChefHat />} subtitle={connection}>
         Kitchen
       </Heading>
       <ReadState
@@ -211,20 +213,7 @@ export function Kitchen() {
                   </header>
                   {tickets.length ? (
                     tickets.map((ticket) => (
-                      <article className="ticket" key={ticket.id}>
-                        <small>{ticket.display_number}</small>
-                        <h3>Table {ticket.table_label}</h3>
-                        <ul>
-                          {ticket.items.map((item) => (
-                            <li key={item.id}>
-                              {item.quantity} × {item.name}
-                              {item.instructions && (
-                                <small>{item.instructions}</small>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </article>
+                      <OrderTicket key={ticket.id} ticket={ticket} />
                     ))
                   ) : (
                     <div className="empty-lane">

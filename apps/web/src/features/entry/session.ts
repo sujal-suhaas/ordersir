@@ -88,17 +88,27 @@ export async function signOut() {
 
 type StaffPath = "/tables" | "/menu/items" | "/kitchen/orders";
 
-export async function readStaff<P extends StaffPath>(
-  path: P,
-  signal: AbortSignal,
-) {
+export class StaffRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+type StaffResponse<T> = {
+  data?: T;
+  error?: { message?: string };
+  response: Response;
+};
+
+export async function staffRequest<T>(
+  request: (headers: { Authorization: string }) => Promise<StaffResponse<T>>,
+): Promise<T> {
   const original = current;
   if (!original) throw new Error("Sign in to continue.");
-  const get = (token: string) =>
-    api.GET(path as StaffPath, {
-      signal,
-      headers: { Authorization: "Bearer " + token },
-    });
+  const get = (token: string) => request({ Authorization: "Bearer " + token });
   let result = await get(original.access_token);
   if (
     result.response.status === 401 &&
@@ -116,14 +126,25 @@ export async function readStaff<P extends StaffPath>(
       result = await get(renewed.access_token);
     }
   }
-  if (!result.data)
-    throw new Error(
-      result.error?.message || "Could not load this workspace. Try again.",
+  if (result.data === undefined)
+    throw new StaffRequestError(
+      result.error?.message || "Request failed. Try again.",
+      result.response.status,
     );
+  return result.data;
+}
+
+export async function readStaff<P extends StaffPath>(
+  path: P,
+  signal: AbortSignal,
+) {
+  const data = await staffRequest((headers) =>
+    api.GET(path as StaffPath, { signal, headers }),
+  );
   type ReadResult = {
     "/tables": Schema["TableList"];
     "/menu/items": Schema["MenuList"];
     "/kitchen/orders": Schema["KitchenQueue"];
   };
-  return result.data as ReadResult[P];
+  return data as ReadResult[P];
 }

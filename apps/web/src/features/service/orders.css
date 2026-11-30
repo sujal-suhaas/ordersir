@@ -1,0 +1,311 @@
+.active-table .table-header,
+.start-card,
+.order-card,
+.flow-title,
+.issue-card,
+.confirm-area,
+.sent-note,
+.session-tickets {
+  margin-block: 1rem;
+}
+.active-table h1 {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 700;
+}
+.back-link,
+.text-action,
+.secondary-action,
+.entry-methods button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 620;
+}
+.back-link {
+  color: var(--muted);
+}
+.table-header,
+.dish-head,
+.ticket-meta,
+.manual-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.table-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.table-header p {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+.table-header > svg {
+  color: var(--teal);
+}
+.order-card,
+.issue-card,
+.confirm-area,
+.sent-note {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.order-pad,
+.dish-line,
+.confirm-area,
+.issue-card,
+.sent-note {
+  padding: 1rem 1.2rem;
+}
+.start-card {
+  display: grid;
+  gap: 0.85rem;
+}
+.order-card h3,
+.issue-card h3 {
+  font-weight: 650;
+  font-size: 1.08rem;
+}
+.entry-methods,
+.flow-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.entry-methods button,
+.secondary-action {
+  border: 1px solid #879493;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.72rem;
+  font-size: 0.91rem;
+}
+.entry-methods button[aria-pressed="true"] {
+  background: #d8eee8;
+  border-color: var(--teal);
+  color: #173f40;
+}
+.active-table label,
+.start-card label {
+  font-size: 0.87rem;
+  font-weight: 630;
+  display: block;
+}
+.active-table input,
+.active-table textarea,
+.start-card input {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 450;
+  line-height: 1.5;
+  min-height: 48px;
+  border: 1px solid #7a838f;
+  border-radius: 0.55rem;
+  padding: 0.58rem 0.7rem;
+  margin: 0.3rem 0 0.65rem;
+  background: white;
+  color: var(--ink);
+}
+.active-table textarea {
+  resize: vertical;
+  min-height: 5.5rem;
+}
+.active-table .primary,
+.start-card .primary {
+  width: 100%;
+  padding: 0.7rem 1rem;
+}
+.compose-card form {
+  padding-bottom: 0;
+}
+.order-card fieldset,
+.review-editors {
+  min-width: 0;
+}
+.flow-title h2,
+.sent-note h2 {
+  font-size: 1.55rem;
+}
+.flow-title p,
+.confirm-area p,
+.field-help {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+.draft-badge,
+.ticket-tags span {
+  font-size: 0.78rem;
+  font-weight: 620;
+  padding: 0.2rem 0.5rem;
+  border-radius: 1rem;
+  text-transform: capitalize;
+}
+.draft-badge {
+  display: inline-block;
+  background: #f0e9fa;
+  color: #593780;
+  margin-bottom: 0.5rem;
+}
+.review-form .section-title {
+  min-height: 3.5rem;
+}
+.text-action {
+  text-decoration: underline;
+  text-underline-offset: 0.18rem;
+  color: var(--teal);
+  padding: 0.35rem;
+}
+.transcript-copy {
+  padding: 1.1rem 1.2rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.dish-line {
+  border-bottom: 1px solid var(--line);
+}
+.dish-head > button {
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+}
+.dish-fields {
+  display: grid;
+  grid-template-columns: minmax(4.25rem, 1fr) minmax(0, 3fr);
+  gap: 0.8rem;
+}
+.dish-fields input {
+  margin-bottom: 0;
+}
+.issue-card {
+  background: #fff2de;
+  border-color: #cd9e65;
+}
+.issue-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.issue-card p {
+  margin: 0.5rem 0;
+}
+.confirm-area {
+  border-top: 3px solid var(--ink);
+}
+.confirm-area p {
+  margin: 0 0 0.7rem;
+}
+.confirm-area button:disabled {
+  cursor: not-allowed;
+}
+.menu-picker {
+  margin-top: 0.8rem;
+}
+.menu-picker label svg {
+  display: inline;
+  margin-right: 0.4rem;
+}
+.menu-picker ul {
+  max-height: 17rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+}
+.menu-picker li + li,
+.manual-list li + li {
+  border-top: 1px solid var(--line);
+}
+.menu-picker li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+}
+.menu-picker li button:hover {
+  background: #edf5f2;
+}
+.menu-picker small {
+  display: block;
+  color: var(--muted);
+}
+.manual-list {
+  margin: 0.7rem 0;
+}
+.sent-note {
+  background: #e4f5ea;
+  color: #1c5a3c;
+}
+.sent-note h2,
+.sent-note p,
+.sent-note button {
+  margin-top: 0.55rem;
+}
+.session-tickets h2 {
+  margin: 1rem 0 0.5rem;
+}
+.ticket {
+  border: 1px solid var(--line);
+  border-left: 3px solid #294cb7;
+  overflow-wrap: anywhere;
+}
+.ticket-meta {
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ticket h3 {
+  margin-top: 0.45rem;
+}
+.ticket-tags {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.4rem 0;
+}
+.ticket-tags span {
+  background: #e9edf0;
+  color: #424d59;
+}
+.ticket-line {
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+.ticket-line b {
+  font-size: 1.38rem;
+  color: #24475b;
+  font-variant-numeric: tabular-nums;
+}
+.ticket li p {
+  font-size: 1.05rem;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  margin-top: 0.27rem;
+}
+@media (max-width: 480px) {
+  .order-pad,
+  .dish-line,
+  .confirm-area,
+  .issue-card,
+  .sent-note {
+    padding: 0.9rem;
+  }
+  .entry-methods {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .entry-methods button {
+    justify-content: flex-start;
+  }
+  .ticket-meta {
+    flex-wrap: wrap;
+  }
+}
