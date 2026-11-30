@@ -1,0 +1,37 @@
+{
+  "code": "preparing_acknowledgment_required",
+  "message": "This ticket is being prepared. Review the change before confirming.",
+  "field_errors": {
+    "acknowledge_preparing_change": "Confirmation is required."
+  },
+  "current": {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "display_number": "A-042",
+    "session_id": "00000000-0000-4000-8000-000000000004",
+    "table_id": "00000000-0000-4000-8000-000000000003",
+    "table_label": "16",
+    "confirmed_at": "2026-11-30T08:01:00Z",
+    "source": "sample",
+    "status": "preparing",
+    "version": 2,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "menu_item_id": "00000000-0000-4000-8000-000000000010",
+        "quantity": 2,
+        "name": "Chicken Lollipop",
+        "price_paise": 24000,
+        "instructions": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "menu_item_id": "00000000-0000-4000-8000-000000000011",
+        "quantity": 1,
+        "name": "Chicken Biryani",
+        "price_paise": 28000,
+        "instructions": ""
+      }
+    ],
+    "unacknowledged_changes": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "00000000-0000-4000-8000-000000000015",
+  "session_id": "00000000-0000-4000-8000-000000000004",
+  "recording_id": null,
+  "source": "typed",
+  "text": "change the chicken biryani to paneer biryani",
+  "status": "pending_review",
+  "revision": 1,
+  "operations": [
+    {
+      "type": "replace_item",
+      "target_order_item_id": "00000000-0000-4000-8000-000000000009",
+      "menu_item_id": "00000000-0000-4000-8000-000000000012",
+      "quantity": 1,
+      "instructions": ""
+    }
+  ],
+  "issues": [],
+  "expected_tickets": [
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "version": 2
+    }
+  ]
+}

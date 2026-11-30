@@ -1,0 +1,15 @@
+{
+  "demo_mode": true,
+  "speech": {
+    "active_backend": "sarvam",
+    "provider_status": "available"
+  },
+  "extraction": {
+    "active_backend": "gemini",
+    "provider_status": "available"
+  },
+  "storage": {
+    "active_backend": "supabase",
+    "provider_status": "available"
+  }
+}

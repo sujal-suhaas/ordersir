@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Chicken Lollipop",
+      "names": {
+        "en": "Chicken Lollipop",
+        "hi": "चिकन लॉलीपॉप",
+        "te": "చికెన్ లాలిపాప్"
+      },
+      "aliases": [
+        "Chicken Lollipop",
+        "चिकन लॉलीपॉप",
+        "చికెన్ లాలిపాప్"
+      ],
+      "category": "Starters",
+      "price_paise": 24000,
+      "available": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Chicken Biryani",
+      "names": {
+        "en": "Chicken Biryani",
+        "hi": "चिकन बिरयानी",
+        "te": "చికెన్ బిర్యానీ"
+      },
+      "aliases": [
+        "Chicken Biryani",
+        "चिकन बिरयानी",
+        "చికెన్ బిర్యానీ"
+      ],
+      "category": "Biryani",
+      "price_paise": 28000,
+      "available": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Paneer Biryani",
+      "names": {
+        "en": "Paneer Biryani",
+        "hi": "पनीर बिरयानी",
+        "te": "పనీర్ బిర్యానీ"
+      },
+      "aliases": [
+        "Paneer Biryani",
+        "पनीर बिरयानी",
+        "పనీర్ బిర్యానీ"
+      ],
+      "category": "Biryani",
+      "price_paise": 23000,
+      "available": true
+    }
+  ]
+}

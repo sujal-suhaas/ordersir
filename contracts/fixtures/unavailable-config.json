@@ -1,0 +1,15 @@
+{
+  "demo_mode": true,
+  "speech": {
+    "active_backend": "manual",
+    "provider_status": "unavailable"
+  },
+  "extraction": {
+    "active_backend": "rules",
+    "provider_status": "unavailable"
+  },
+  "storage": {
+    "active_backend": "local",
+    "provider_status": "unavailable"
+  }
+}

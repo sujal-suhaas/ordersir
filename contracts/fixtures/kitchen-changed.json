@@ -1,0 +1,62 @@
+{
+  "tickets": [
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "display_number": "A-042",
+      "session_id": "00000000-0000-4000-8000-000000000004",
+      "table_id": "00000000-0000-4000-8000-000000000003",
+      "table_label": "16",
+      "confirmed_at": "2026-11-30T08:01:00Z",
+      "source": "sample",
+      "status": "preparing",
+      "version": 3,
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "menu_item_id": "00000000-0000-4000-8000-000000000010",
+          "quantity": 2,
+          "name": "Chicken Lollipop",
+          "price_paise": 24000,
+          "instructions": ""
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000016",
+          "menu_item_id": "00000000-0000-4000-8000-000000000012",
+          "quantity": 1,
+          "name": "Paneer Biryani",
+          "price_paise": 23000,
+          "instructions": ""
+        }
+      ],
+      "unacknowledged_changes": [
+        {
+          "event_id": "00000000-0000-4000-8000-000000000017",
+          "occurred_at": "2026-11-30T08:02:00Z",
+          "requires_acknowledgment": true,
+          "items": [
+            {
+              "kind": "item_replaced",
+              "before": {
+                "id": "00000000-0000-4000-8000-000000000009",
+                "menu_item_id": "00000000-0000-4000-8000-000000000011",
+                "quantity": 1,
+                "name": "Chicken Biryani",
+                "price_paise": 28000,
+                "instructions": ""
+              },
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000016",
+                "menu_item_id": "00000000-0000-4000-8000-000000000012",
+                "quantity": 1,
+                "name": "Paneer Biryani",
+                "price_paise": 23000,
+                "instructions": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "last_seq": 4
+}
