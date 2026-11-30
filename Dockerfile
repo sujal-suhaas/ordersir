@@ -18,4 +18,4 @@ COPY --from=frontend /src/apps/web/dist ./static
 RUN useradd --system --create-home ordersir && mkdir -p /data/audio && chown ordersir:ordersir /data/audio
 USER ordersir
 EXPOSE 3000
-CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 3000 --workers 1"]
+CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-3000}\" --workers 1"]

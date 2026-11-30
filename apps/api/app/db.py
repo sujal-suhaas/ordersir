@@ -1,3 +1,5 @@
+import os
+
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -14,6 +16,15 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.engine import make_url
+
+
+def database_url(override: str | None = None):
+    url = make_url(override or os.environ["DATABASE_URL"])
+    if url.drivername in {"postgres", "postgresql"}:
+        return url.set(drivername="postgresql+psycopg")
+    return url
+
 
 metadata = MetaData()
 restaurants = Table(

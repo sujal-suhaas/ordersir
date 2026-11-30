@@ -97,7 +97,7 @@ def serialize_session(request, response, user, session_id, refresh, expires_at):
         max_age=max(0, int((expires_at - now).total_seconds())),
         path=COOKIE_PATH,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=request.app.state.production or request.url.scheme == "https",
         samesite="strict",
     )
     response.headers["Cache-Control"] = "no-store"
@@ -214,7 +214,7 @@ def logout(request: Request):
         COOKIE,
         path=COOKIE_PATH,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=request.app.state.production or request.url.scheme == "https",
         samesite="strict",
     )
     return response

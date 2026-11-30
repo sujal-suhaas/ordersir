@@ -59,6 +59,10 @@ docker compose ps
 
 The health endpoint returns `{"status":"ok"}`. Use `docker compose down` to stop services while preserving volumes.
 
+## Railway deployment
+
+Deploy React, FastAPI and the WebSocket on one Railway app service, with private Railway PostgreSQL. Railway disables demo access and requires staff sign-in. The [Railway guide](docs/RAILWAY.md) covers provisioning staff and adding optional provider variables.
+
 ## Local development
 
 - **API.** From `apps/api`, use Python 3.12 and uv. Run `uv sync --frozen`, `uv run ruff check .` and `uv run pytest`. For migrations set `DATABASE_URL` to a disposable PostgreSQL database and run `uv run alembic upgrade head`. For the Compose database use `docker compose exec app alembic current` from the root.
