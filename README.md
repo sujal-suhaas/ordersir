@@ -61,7 +61,7 @@ The health endpoint returns `{"status":"ok"}`. Use `docker compose down` to stop
 
 ## Railway deployment
 
-Deploy React, FastAPI and the WebSocket on one Railway app service, with private Railway PostgreSQL. Railway disables demo access and requires staff sign-in. The [Railway guide](docs/RAILWAY.md) covers provisioning staff and adding optional provider variables.
+Deploy React, FastAPI and the WebSocket on one Railway app service, with private Railway PostgreSQL. Staff sign-in is the hosted default. The [Railway guide](docs/RAILWAY.md) covers enabling the public judge demo, provisioning staff and adding optional provider variables.
 
 ## Local development
 

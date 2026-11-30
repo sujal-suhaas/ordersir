@@ -48,6 +48,37 @@ def test_hosted_mode_ignores_demo_flags_and_requires_staff(database, monkeypatch
             assert exc.value.code == 1008
 
 
+def test_hosted_demo_opt_in_seeds_roles_and_preserves_authorization(database, monkeypatch):
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_ID", "judge-demo")
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DEMO_MODE", "false")
+    monkeypatch.setenv("SEED_DEMO_DATA", "false")
+    monkeypatch.setenv("HOSTED_DEMO_MODE", "true")
+    with start(database, base_url="https://ordersir.example") as client:
+        assert client.get(f"{API}/config").json()["demo_mode"] is True
+        assert client.get("/docs").status_code == 404
+        assert client.get(f"{API}/tables").status_code == 401
+        waiter = demo(client, "waiter")
+        assert next(
+            cookie for cookie in client.cookies.jar if cookie.name == "ordersir_refresh"
+        ).secure
+        assert len(client.get(f"{API}/tables", headers=bearer(waiter)).json()["tables"]) == 8
+        assert client.get(f"{API}/kitchen/orders", headers=bearer(waiter)).status_code == 403
+        kitchen = demo(client, "kitchen")
+        assert client.get(f"{API}/kitchen/orders", headers=bearer(kitchen)).status_code == 200
+        assert client.get(f"{API}/tables", headers=bearer(kitchen)).status_code == 403
+        owner = demo(client, "admin")
+        assert len(client.get(f"{API}/menu/items", headers=bearer(owner)).json()["items"]) == 40
+        refresh = client.cookies["ordersir_refresh"]
+
+    monkeypatch.delenv("HOSTED_DEMO_MODE")
+    with start(database, base_url="https://ordersir.example") as client:
+        assert client.get(f"{API}/config").json()["demo_mode"] is False
+        assert client.get(f"{API}/tables", headers=bearer(owner)).status_code == 401
+        client.cookies.set("ordersir_refresh", refresh)
+        assert client.post(f"{API}/auth/refresh").status_code == 401
+
+
 def test_fresh_production_provisions_real_staff(database, monkeypatch, capsys):
     from app.identity import provision
 
