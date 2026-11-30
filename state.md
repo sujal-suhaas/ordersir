@@ -5,7 +5,7 @@
 ## Current checkpoint
 
 - The keyless first-order flow is on `main`. A waiter can review a sample, typed or manual order, resolve issues and confirm it. A second browser receives the kitchen ticket with quantities and instructions. The [README](README.md#try-a-keyless-order) has the judge walkthrough.
-- **Next actions:** Order changes and acknowledgment are live on `main`. OS-09 and OS-10 are claimed for recording, transcription and correction. Run the packaged voice acceptance before the release rehearsal.
+- **Next actions:** Recording, correction and the kitchen lifecycle are live on `main`. OS-11 is claimed for the public clean-clone rehearsal, pitch export and release handoff.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -30,9 +30,9 @@
 | [OS-06](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-06-review-and-send-the-first-order-in-the-browser) | Frontend | `feat/frontend/os-06-first-ticket` | OS-04 | OS-05 | MERGED | [#6](https://github.com/sujal-suhaas/ordersir/pull/6) / `94a5847` |
 | [OS-07](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-07-change-orders-and-close-the-table-through-the-api) | Backend | `feat/backend/os-07-ticket-lifecycle` | OS-05 | — | MERGED | [#7](https://github.com/sujal-suhaas/ordersir/pull/7) / `4cf7b5f` |
 | [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | MERGED | [#8](https://github.com/sujal-suhaas/ordersir/pull/8) / `cba1dd2` |
-| [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | IN_PROGRESS | — |
-| [OS-10](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-10-capture-and-correct-speech-from-the-waiters-device) | Frontend | `feat/frontend/os-10-capture-and-review` | OS-06 | OS-09 | IN_PROGRESS | — |
-| [OS-11](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-11-rehearse-and-package-the-hackathon-submission) | Lead | `docs/os-11-hackathon-submission` | OS-04 through OS-10 | — | BLOCKED | — |
+| [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | MERGED | [#9](https://github.com/sujal-suhaas/ordersir/pull/9) / `7942f04` |
+| [OS-10](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-10-capture-and-correct-speech-from-the-waiters-device) | Frontend | `feat/frontend/os-10-capture-and-review` | OS-06 | OS-09 | MERGED | [#10](https://github.com/sujal-suhaas/ordersir/pull/10) / `174dd0d` |
+| [OS-11](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-11-rehearse-and-package-the-hackathon-submission) | Lead | `docs/os-11-hackathon-submission` | OS-04 through OS-10 | — | IN_PROGRESS | — |
 
 ## Session handoffs
 
@@ -75,3 +75,8 @@ Verification on the PR head with no `.env`:
 ### OS-07 and OS-08 · 2026-11-30 · MERGED
 
 Backend [PR #7](https://github.com/sujal-suhaas/ordersir/pull/7) passed 98 tests on PostgreSQL 16, including English, Hindi and Telugu replacements, quantity and instruction changes, stale ticket recovery and reuse of a closed table. Frontend [PR #8](https://github.com/sujal-suhaas/ordersir/pull/8) passed 11 fixture checks. The packaged two-browser journey on its disposable database passed in 10.2 seconds. A Preparing change required waiter acknowledgment, survived kitchen disconnect and reload, and remained highlighted until the kitchen acknowledged it. The waiter saw the Served status and closed the table. Browser review also verified focus return, Escape and reduced motion.
+
+### OS-09 and OS-10 · 2026-11-30 · MERGED
+
+- [PR #9](https://github.com/sujal-suhaas/ordersir/pull/9) passed 109 tests on PostgreSQL 16.9, including real FFmpeg normalization, simulated vendor transport failures, retry deduplication, private playback with Range, owner deletion and superseded-draft rejection. Sarvam, Gemini and remote Supabase were tested with simulated responses.
+- [PR #10](https://github.com/sujal-suhaas/ordersir/pull/10) passed all 13 fixture checks and two packaged voice journeys on the final UI. A synthetic browser microphone produced actual audio, playback succeeded after a dropped upload reply and reload, and a corrected transcript changed the draft before confirmation. Mic denial still allowed a sample order. At 360 and 390 px the recording action stayed in place, focus followed the queued clip, saved recording and player, and reduced motion kept the timer visible. All PR approvals in this delivery were automated under the lead account.
