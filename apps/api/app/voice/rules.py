@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from uuid import uuid4
 
 from app.service.draft_contract import AddItem, DraftIssue, MenuCandidate, Proposal, SessionLine
+from app.voice.changes import match_change
 
 
 def normalized(text: str) -> str:
@@ -197,6 +198,21 @@ class RulesExtractor:
         recent_confirmed_turns: tuple[str, ...],
     ) -> Proposal:
         # Read contextual phrases before splitting conjunctions ("एक और" means "one more").
+        matcher = MenuMatcher(menu)
+        if lines:
+            change = match_change(
+                normalized(text).strip(" .!?।"),
+                menu,
+                lines,
+                recent_confirmed_turns,
+                matcher,
+                quantity,
+                issue,
+            )
+            if isinstance(change, DraftIssue):
+                return Proposal(operations=(), issues=(change,))
+            if change is not None:
+                return Proposal(operations=(change,), issues=())
         if CONTEXT.search(normalized(text).strip(" .!?।")):
             return Proposal(
                 operations=(),
@@ -204,7 +220,6 @@ class RulesExtractor:
                     issue("ambiguous", text, "Confirm which item or change the customer means."),
                 ),
             )
-        matcher = MenuMatcher(menu)
         operations, issues = [], []
         previous_item = None
         for raw in SPLIT.split(unicodedata.normalize("NFKC", text)):

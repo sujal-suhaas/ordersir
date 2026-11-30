@@ -47,7 +47,10 @@ def page(conn, user, after_seq):
         .all()
     )
     events = [
-        {**{k: v for k, v in r.items() if v is not None}, "occurred_at": utc(r.occurred_at)}
+        {
+            **{k: v for k, v in r.items() if v is not None and k != "changes"},
+            "occurred_at": utc(r.occurred_at),
+        }
         for r in rows[:100]
     ]
     return {
