@@ -13,7 +13,12 @@ from app.db import settings
 from app.errors import ApiError, handle_error, handle_validation
 from app.identity.auth import router as auth_router
 from app.service.catalog import router as catalog_router
+from app.service.order_routes import router as order_router
+from app.service.orders import OrderDraftService
+from app.service.realtime import OutboxWakeup
+from app.service.realtime import router as realtime_router
 from app.service.seed import bootstrap
+from app.voice.rules import RulesExtractor
 
 
 def enabled(name):
@@ -39,6 +44,8 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
             app.state.secret = bootstrap(
                 app.state.engine, app.state.demo, enabled("SEED_DEMO_DATA")
             )
+            app.state.drafts = OrderDraftService(app.state.engine, RulesExtractor())
+            app.state.outbox_wakeup = OutboxWakeup()
             yield
         finally:
             app.state.engine.dispose()
@@ -48,6 +55,8 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
     app.add_exception_handler(RequestValidationError, handle_validation)
     app.include_router(auth_router)
     app.include_router(catalog_router)
+    app.include_router(order_router)
+    app.include_router(realtime_router)
 
     @app.get("/api/v1/health")
     def health(request: Request):

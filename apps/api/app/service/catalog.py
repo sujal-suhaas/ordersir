@@ -1,11 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
-from sqlalchemy import select
+from sqlalchemy import and_, select
 
 from app.db import menu_items, restaurant_tables
 from app.errors import ApiError
 from app.identity.auth import Principal, current_principal
+from app.service.order_tables import sessions
 
 router = APIRouter(prefix="/api/v1")
 Identity = Annotated[Principal, Depends(current_principal)]
@@ -46,7 +47,15 @@ def menu(principal: Identity, request: Request):
 def tables(principal: Identity, request: Request):
     require_role(principal, {"waiter", "owner", "manager"})
     query = (
-        select(restaurant_tables)
+        select(restaurant_tables, sessions.c.id.label("active_session_id"))
+        .outerjoin(
+            sessions,
+            and_(
+                sessions.c.table_id == restaurant_tables.c.id,
+                sessions.c.restaurant_id == principal.restaurant_id,
+                sessions.c.status == "active",
+            ),
+        )
         .where(restaurant_tables.c.restaurant_id == principal.restaurant_id)
         .order_by(restaurant_tables.c.label)
     )
@@ -57,15 +66,8 @@ def tables(principal: Identity, request: Request):
                     "id": row.id,
                     "label": row.label,
                     "capacity": row.capacity,
-                    "active_session_id": None,
+                    "active_session_id": row.active_session_id,
                 }
                 for row in conn.execute(query)
             ]
         }
-
-
-@router.get("/kitchen/orders")
-def kitchen_orders(principal: Identity):
-    require_role(principal, {"kitchen", "owner", "manager"})
-    # The order workflow and its matching transaction cursor arrive together in OS-05.
-    return {"tickets": [], "last_seq": 0}

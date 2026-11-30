@@ -1,13 +1,15 @@
 from fastapi import Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, current=None):
         self.status = status
         self.code = code
         self.message = message
+        self.current = current
 
 
 def handle_error(_request: Request, exc: ApiError):
@@ -17,6 +19,7 @@ def handle_error(_request: Request, exc: ApiError):
             "code": exc.code,
             "message": exc.message,
             "field_errors": {},
+            **({"current": jsonable_encoder(exc.current)} if exc.current is not None else {}),
         },
     )
 

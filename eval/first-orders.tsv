@@ -1,0 +1,64 @@
+language	additions	issues	utterance
+en	Chicken Lollipop:2|Chicken Biryani:1		two chicken lollipops and one chicken biryani
+en	Chicken Biryani:1:no onions		One chicken biryani, no onions
+en	Paneer Biryani:2		I'd like two paneer biryanis please
+en	Filter Coffee:3|Samosa:1		please add 3 coffees and one samosa
+en	Chicken 65:1		Chicken 65
+en	Chicken 65:2		2 Chicken 65
+en	Chicken Biryani:2		two plates of chicken biryani
+en	Filter Coffee:2		coffee x2
+en	Samosa:3		samosa 3
+en	Filter Coffee:1:without sugar		one filter coffee without sugar
+en	Filter Coffee:1		a coffee
+en	Samosa:50		fifty samosas
+en	Filter Coffee:21		twenty-one coffees
+en	Rice Kheer:1		one rice kheer
+en	Sweet Lassi:1|Lime Soda:2		one sweet lassi, two lime sodas
+en	Samosa:2:with chutney		two samosas with chutney
+en	Butter Chicken:1		Butter Chicken
+en		ambiguous	one biryani
+en		off_menu	one sushi
+en	Chicken Biryani:2	off_menu	two chicken biryanis and one sushi
+en		low_confidence	I think maybe coffee
+en		invalid_quantity	0 samosas
+en		invalid_quantity	51 coffees
+en		invalid_quantity	-2 coffees
+en		invalid_quantity	1.5 coffees
+en		ambiguous	one or two coffees
+en		ambiguous	remove the starter
+en		ambiguous	add one more coffee
+en		ambiguous	change the chicken biryani to paneer biryani
+en		ambiguous	cancel the coffee
+en	Filter Coffee:1:no onions		coffee and no onions
+hi	Chicken Lollipop:2|Chicken Biryani:1		दो चिकन लॉलीपॉप और एक चिकन बिरयानी
+hi	Paneer Biryani:2		२ पनीर बिरयानी
+hi	Samosa:3		तीन समोसा दीजिए
+hi	Masala Chai:1		मुझे एक मसाला चाय चाहिए
+hi	Paneer Tikka:1|Chicken Biryani:2		एक पनीर टिक्का और दो चिकन बिरयानी
+hi	Filter Coffee:1|Samosa:2		ek filter kaafi aur do samosa
+hi	Chicken Biryani:3:कम मसाला		तीन चिकन बिरयानी कम मसाला
+hi	Rice Kheer:2		दो चावल की खीर
+hi	Gulab Jamun:2		दो गुलाब जामुन
+hi	Samosa:5		पाँच समोसा
+hi		ambiguous	एक बिरयानी
+hi		off_menu	पिज्जा
+hi		ambiguous	एक और coffee
+hi		ambiguous	चिकन बिरयानी की जगह पनीर बिरयानी कर दो
+te	Chicken Lollipop:2|Chicken Biryani:1		రెండు చికెన్ లాలిపాప్ మరియు ఒక చికెన్ బిర్యానీ
+te	Paneer Biryani:3		౩ పనీర్ బిర్యానీ
+te	Chicken Biryani:1		నాకు ఒక చికెన్ బిర్యానీ ఇవ్వండి
+te	Samosa:2		రెండు సమోసా
+te	Chicken Biryani:2:కారం తక్కువ		రెండు చికెన్ బిర్యానీ కారం తక్కువ
+te	Chicken Biryani:2|Paneer Biryani:1		rendu chicken biriyani mariyu oka panir biriyani
+te	Filter Coffee:1		ఒక ఫిల్టర్ కాఫీ
+te	Gulab Jamun:3		మూడు గులాబ్ జామున్
+te	Chicken Lollipop:4		నాలుగు చికెన్ లాలిపాప్
+te		off_menu	ఒక పిజ్జా
+te		ambiguous	చికెన్ బిర్యానీ బదులు పనీర్ బిర్యానీ ఇవ్వండి
+mix	Chicken Biryani:2|Filter Coffee:1		दो chicken biryanis और एक coffee
+mix	Samosa:2|Chicken Biryani:1		రెండు samosas and one चिकन बिरयानी
+mix	Chicken Lollipop:2|Chicken Biryani:1		2 chiken lalipap और １ chicken biriyani
+mix	Chicken Lollipop:2|Paneer Biryani:1		do chicken lollipops, ఒక paneer biryani
+mix	Chicken Biryani:1:no onion		one చికెన్ బిర్యానీ no onion
+mix		invalid_quantity	० coffee
+mix		ambiguous|off_menu	two biryani aur ek paani puri
