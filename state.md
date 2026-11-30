@@ -5,7 +5,7 @@
 ## Current checkpoint
 
 - The keyless first-order flow is on `main`. A waiter can review a sample, typed or manual order, resolve issues and confirm it. A second browser receives the kitchen ticket with quantities and instructions. The [README](README.md#try-a-keyless-order) has the judge walkthrough.
-- **Next actions:** Backend can claim OS-07 for changes and acknowledgment. Lead can claim OS-09 for recording-to-draft. Frontend can claim OS-08 or OS-10 against fixtures, with each live check due after its API partner merges. Keep the keyless walkthrough working throughout.
+- **Next actions:** OS-07 through OS-10 are claimed for order changes, kitchen acknowledgment and voice capture. Run the web acceptance checks against their merged API partners before landing each web ticket.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -28,10 +28,10 @@
 | [OS-04](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-04-prove-the-keyless-launch-from-a-clean-clone) | Lead | `test/os-04-keyless-launch` | OS-01, OS-02, OS-03 | — | MERGED | [#4](https://github.com/sujal-suhaas/ordersir/pull/4) / `51d80ec` |
 | [OS-05](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-05-confirm-the-first-reviewed-order-through-the-api) | Backend | `feat/backend/os-05-first-ticket` | OS-04 | — | MERGED | [#5](https://github.com/sujal-suhaas/ordersir/pull/5) / `2d5f795` |
 | [OS-06](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-06-review-and-send-the-first-order-in-the-browser) | Frontend | `feat/frontend/os-06-first-ticket` | OS-04 | OS-05 | MERGED | [#6](https://github.com/sujal-suhaas/ordersir/pull/6) / `94a5847` |
-| [OS-07](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-07-change-orders-and-close-the-table-through-the-api) | Backend | `feat/backend/os-07-ticket-lifecycle` | OS-05 | — | TODO | — |
-| [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | TODO | — |
-| [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | TODO | — |
-| [OS-10](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-10-capture-and-correct-speech-from-the-waiters-device) | Frontend | `feat/frontend/os-10-capture-and-review` | OS-06 | OS-09 | TODO | — |
+| [OS-07](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-07-change-orders-and-close-the-table-through-the-api) | Backend | `feat/backend/os-07-ticket-lifecycle` | OS-05 | — | IN_PROGRESS | — |
+| [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | IN_PROGRESS | — |
+| [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | IN_PROGRESS | — |
+| [OS-10](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-10-capture-and-correct-speech-from-the-waiters-device) | Frontend | `feat/frontend/os-10-capture-and-review` | OS-06 | OS-09 | IN_PROGRESS | — |
 | [OS-11](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-11-rehearse-and-package-the-hackathon-submission) | Lead | `docs/os-11-hackathon-submission` | OS-04 through OS-10 | — | BLOCKED | — |
 
 ## Session handoffs
