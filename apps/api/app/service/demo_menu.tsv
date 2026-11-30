@@ -1,0 +1,41 @@
+category	price_paise	en	hi	te	ta	kn	romanized_aliases
+Starters	24000	Chicken Lollipop	चिकन लॉलीपॉप	చికెన్ లాలిపాప్	சிக்கன் லாலிபாப்	ಚಿಕನ್ ಲಾಲಿಪಾಪ್	chicken lollypop|chiken lalipap
+Biryani	28000	Chicken Biryani	चिकन बिरयानी	చికెన్ బిర్యానీ	சிக்கன் பிரியாணி	ಚಿಕನ್ ಬಿರಿಯಾನಿ	chicken biriyani|chiken biryani
+Biryani	23000	Paneer Biryani	पनीर बिरयानी	పనీర్ బిర్యానీ	பனீர் பிரியாணி	ಪನೀರ್ ಬಿರಿಯಾನಿ	panir biriyani|paneer biriyani
+Biryani	20000	Vegetable Biryani	सब्ज़ी बिरयानी	కూరగాయల బిర్యానీ	காய்கறி பிரியாணி	ತರಕಾರಿ ಬಿರಿಯಾನಿ	sabzi biryani|kooragayala biryani
+Biryani	33000	Mutton Biryani	मटन बिरयानी	మటన్ బిర్యానీ	மட்டன் பிரியாணி	ಮಟನ್ ಬಿರಿಯಾನಿ	matan biryani|mutton biriyani
+Biryani	21000	Egg Biryani	अंडा बिरयानी	గుడ్డు బిర్యానీ	முட்டை பிரியாணி	ಮೊಟ್ಟೆ ಬಿರಿಯಾನಿ	anda biryani|guddu biryani
+Starters	19000	Paneer Tikka	पनीर टिक्का	పనీర్ టిక్కా	பனீர் டிக்கா	ಪನೀರ್ ಟಿಕ್ಕಾ	panir tikka|paneer tikka
+Starters	18000	Gobi 65	गोभी 65	గోబీ 65	கோபி 65	ಗೋಬಿ 65	gobhi sixty five|gobi sixty five
+Starters	21000	Chicken 65	चिकन 65	చికెన్ 65	சிக்கன் 65	ಚಿಕನ್ 65	chicken sixty five|chiken sixty five
+Starters	9000	Onion Pakora	प्याज़ पकोड़ा	ఉల్లిపాయ పకోడీ	வெங்காய பக்கோடா	ಈರುಳ್ಳಿ ಪಕೋಡ	pyaaz pakoda|ullipaya pakodi
+Starters	8000	Samosa	समोसा	సమోసా	சமோசா	ಸಮೋಸ	samosa|samosalu
+Starters	15000	Veg Manchurian	वेज मंचूरियन	వెజ్ మంచూరియన్	வெஜ் மஞ்சூரியன்	ವೆಜ್ ಮಂಚೂರಿಯನ್	vej manchurian|veg manchuria
+Curries	20000	Palak Paneer	पालक पनीर	పాలక్ పనీర్	பாலக் பனீர்	ಪಾಲಕ್ ಪನೀರ್	paalak paneer|palak panir
+Curries	22000	Paneer Butter Masala	पनीर बटर मसाला	పనీర్ బటర్ మసాలా	பனீர் பட்டர் மசாலா	ಪನೀರ್ ಬಟರ್ ಮಸಾಲಾ	panir butter masala|paneer battar masala
+Curries	14000	Dal Tadka	दाल तड़का	దాల్ తడ్కా	தால் தட்கா	ದಾಲ್ ತಡ್ಕಾ	daal tadka|dal tadaka
+Curries	16000	Chana Masala	चना मसाला	శనగల మసాలా	சுண்டல் மசாலா	ಕಡಲೆ ಮಸಾಲಾ	chhole masala|shanagala masala
+Curries	25000	Butter Chicken	बटर चिकन	బటర్ చికెన్	பட்டர் சிக்கன்	ಬಟರ್ ಚಿಕನ್	battar chicken|batar chiken
+Curries	23000	Chicken Curry	चिकन करी	కోడి కూర	சிக்கன் குழம்பு	ಕೋಳಿ ಸಾರು	murgh kari|kodi kura
+Curries	17000	Mixed Vegetable Curry	मिक्स सब्ज़ी	కలగూర కూర	கலவை காய்கறி கறி	ಮಿಶ್ರ ತರಕಾರಿ ಪಲ್ಯ	mix sabzi|kalagoora kura
+Breads	4500	Butter Naan	बटर नान	బటర్ నాన్	பட்டர் நான்	ಬಟರ್ ನಾನ್	battar naan|butter nan
+Breads	3500	Plain Naan	सादा नान	సాదా నాన్	சாதா நான்	ಸಾದಾ ನಾನ್	sada naan|saada naan
+Breads	5500	Garlic Naan	लहसुन नान	వెల్లుల్లి నాన్	பூண்டு நான்	ಬೆಳ್ಳುಳ್ಳಿ ನಾನ್	lahsun naan|vellulli naan
+Breads	2500	Tandoori Roti	तंदूरी रोटी	తందూరీ రోటీ	தந்தூரி ரொட்டி	ತಂದೂರಿ ರೋಟಿ	tanduri roti|tandoori roti
+Rice	12000	Jeera Rice	जीरा चावल	జీలకర్ర అన్నం	சீரக சாதம்	ಜೀರಿಗೆ ಅನ್ನ	jeera chawal|jeelakarra annam
+Rice	11000	Curd Rice	दही चावल	పెరుగు అన్నం	தயிர் சாதம்	ಮೊಸರನ್ನ	dahi chawal|perugu annam
+Rice	13000	Lemon Rice	नींबू चावल	నిమ్మకాయ పులిహోర	எலுமிச்சை சாதம்	ಚಿತ್ರಾನ್ನ	nimbu chawal|nimmakaya pulihora
+Rice	9000	Steamed Rice	सादा चावल	అన్నం	சாதம்	ಬಿಳಿ ಅನ್ನ	sada chawal|annam
+Breakfast	7000	Idli	इडली	ఇడ్లీ	இட்லி	ಇಡ್ಲಿ	idali|idly
+Breakfast	8000	Medu Vada	मेदु वड़ा	మినప గారె	மெது வடை	ಮೇದು ವಡೆ	medu vada|minapa gare
+Breakfast	11000	Masala Dosa	मसाला डोसा	మసాలా దోసె	மசால் தோசை	ಮಸಾಲೆ ದೋಸೆ	masala dosa|masala dose
+Breakfast	8500	Plain Dosa	सादा डोसा	సాదా దోసె	சாதா தோசை	ಸಾದಾ ದೋಸೆ	sada dosa|saada dose
+Breakfast	9500	Onion Uttapam	प्याज़ उत्तपम	ఉల్లిపాయ ఊతప్పం	வெங்காய ஊத்தப்பம்	ಈರುಳ್ಳಿ ಉತ್ತಪ್ಪ	pyaaz uttapam|ullipaya utappam
+Breakfast	7500	Upma	उपमा	ఉప్మా	உப்புமா	ಉಪ್ಪಿಟ್ಟು	upama|upma
+Drinks	3500	Filter Coffee	फ़िल्टर कॉफ़ी	ఫిల్టర్ కాఫీ	ஃபில்டர் காபி	ಫಿಲ್ಟರ್ ಕಾಫಿ	filter kaafi|coffee|kapi
+Drinks	3000	Masala Chai	मसाला चाय	మసాలా చాయ్	மசாலா தேநீர்	ಮಸಾಲಾ ಚಹಾ	masala chaay|masala chai
+Drinks	6500	Sweet Lassi	मीठी लस्सी	తీపి లస్సీ	இனிப்பு லஸ்ஸி	ಸಿಹಿ ಲಸ್ಸಿ	meethi lassi|teepi lassi
+Drinks	4500	Lime Soda	नींबू सोडा	నిమ్మ సోడా	எலுமிச்சை சோடா	ನಿಂಬೆ ಸೋಡಾ	nimbu soda|nimma soda
+Desserts	7000	Gulab Jamun	गुलाब जामुन	గులాబ్ జామున్	குலாப் ஜாமுன்	ಗುಲಾಬ್ ಜಾಮೂನು	gulab jamun|gulaab jamoon
+Desserts	8500	Rasmalai	रसमलाई	రస్ మలై	ரஸ்மலாய்	ರಸಮಲಾಯಿ	ras malai|rasmalayi
+Desserts	6500	Rice Kheer	चावल की खीर	బియ్యం పాయసం	அரிசி பாயசம்	ಅಕ್ಕಿ ಪಾಯಸ	chawal ki kheer|biyyam payasam

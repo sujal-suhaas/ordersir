@@ -1,10 +1,10 @@
 import os
 
-from sqlalchemy import MetaData, create_engine, pool
+from sqlalchemy import create_engine, pool
 
 from alembic import context
+from app.db import metadata
 
-metadata = MetaData()
 url = os.environ["DATABASE_URL"]
 
 if context.is_offline_mode():
