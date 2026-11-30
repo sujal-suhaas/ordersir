@@ -4,8 +4,8 @@
 
 ## Current checkpoint
 
-- The keyless first-order flow is on `main`. A waiter can review a sample, typed or manual order, resolve issues and confirm it. A second browser receives the kitchen ticket with quantities and instructions. The [README](README.md#try-a-keyless-order) has the judge walkthrough.
-- **Next actions:** Recording, correction and the kitchen lifecycle are live on `main`. OS-11 is claimed for the public clean-clone rehearsal, pitch export and release handoff.
+- All eleven implementation tickets have merged. The public release at [31d56b4](https://github.com/sujal-suhaas/ordersir/commit/31d56b4) contains the [searchable pitch PDF](docs/OrderSir-pitch.pdf), [judge walkthrough](README.md#try-a-keyless-order), reviewed voice and keyless flows, kitchen acknowledgment and explicit table closure.
+- **Next actions:** Team lead can submit the public repository and PDF through the team dashboard. For human validation, rehearse with consenting teammates and optional live provider keys, compare with paper, and delete volunteer clips after judging.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -32,7 +32,7 @@
 | [OS-08](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-08-manage-a-changed-order-through-the-browser) | Frontend | `feat/frontend/os-08-ticket-lifecycle` | OS-06 | OS-07 | MERGED | [#8](https://github.com/sujal-suhaas/ordersir/pull/8) / `cba1dd2` |
 | [OS-09](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-09-turn-stored-audio-into-a-reviewable-draft) | Lead | `feat/voice/os-09-recording-to-draft` | OS-05, OS-06 | — | MERGED | [#9](https://github.com/sujal-suhaas/ordersir/pull/9) / `7942f04` |
 | [OS-10](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-10-capture-and-correct-speech-from-the-waiters-device) | Frontend | `feat/frontend/os-10-capture-and-review` | OS-06 | OS-09 | MERGED | [#10](https://github.com/sujal-suhaas/ordersir/pull/10) / `174dd0d` |
-| [OS-11](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-11-rehearse-and-package-the-hackathon-submission) | Lead | `docs/os-11-hackathon-submission` | OS-04 through OS-10 | — | IN_PROGRESS | — |
+| [OS-11](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-11-rehearse-and-package-the-hackathon-submission) | Lead | `docs/os-11-hackathon-submission` | OS-04 through OS-10 | — | MERGED | [#11](https://github.com/sujal-suhaas/ordersir/pull/11) / `31d56b4` |
 
 ## Session handoffs
 
@@ -80,3 +80,9 @@ Backend [PR #7](https://github.com/sujal-suhaas/ordersir/pull/7) passed 98 tests
 
 - [PR #9](https://github.com/sujal-suhaas/ordersir/pull/9) passed 109 tests on PostgreSQL 16.9, including real FFmpeg normalization, simulated vendor transport failures, retry deduplication, private playback with Range, owner deletion and superseded-draft rejection. Sarvam, Gemini and remote Supabase were tested with simulated responses.
 - [PR #10](https://github.com/sujal-suhaas/ordersir/pull/10) passed all 13 fixture checks and two packaged voice journeys on the final UI. A synthetic browser microphone produced actual audio, playback succeeded after a dropped upload reply and reload, and a corrected transcript changed the draft before confirmation. Mic denial still allowed a sample order. At 360 and 390 px the recording action stayed in place, focus followed the queued clip, saved recording and player, and reduced motion kept the timer visible. All PR approvals in this delivery were automated under the lead account.
+
+### OS-11 · 2026-11-30 · MERGED
+
+- **Judge launch.** Clone the public repo and run `docker compose up --build`. Open `http://localhost:3000`. A clean public checkout of runtime commit `174dd0d` with fresh volumes and no runtime `.env` or provider keys passed `python scripts/check_launch.py`. Build plus startup took 72.6 seconds. Both services were healthy and all four live entry checks passed. Then `npm run test:e2e -- first-ticket.spec.ts ticket-lifecycle.spec.ts voice-capture.spec.ts --workers=1` passed six live journeys in 21.1 seconds. Release `31d56b4` adds the pitch, walkthrough, env comments, Git PDF handling and ledger; the app source, container and Compose definitions match the rehearsed runtime.
+- **Delivery and persistence.** With two Edge browser contexts on localhost, elapsed times from the waiter’s click to the kitchen displaying a correct card were 621.7, 263.6, 251.0, 255.7 and 440.4 ms (median 263.6 ms, five synthetic sample orders). Each preserved Chicken Lollipop ×2, its edited instruction and Chicken Biryani ×1. A subsequent Preparing replacement and kitchen acknowledgment survived an app-container restart; fresh logins recovered all five tickets from the same database volume. Measured at OS-08 build `cba1dd2`. Recording, transcription and waiter review time are outside that interval.
+- **Pitch and limitations.** The five-page PDF in [PR #11](https://github.com/sujal-suhaas/ordersir/pull/11) was rendered, visually inspected, text-extracted and fetched from the public release. The browser used synthetic microphone audio; external Sarvam, Gemini and Supabase calls used simulated transports in the API suite. No volunteer audio was collected. Speech accuracy in noise, paper comparison, training time, food waste and restaurant outcomes remain unmeasured. The hackathon portal submission is a team action.
