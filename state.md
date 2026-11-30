@@ -5,7 +5,7 @@
 ## Current checkpoint
 
 - OS-01 landed on `main` in [PR #1](https://github.com/sujal-suhaas/ordersir/pull/1). The keyless scaffold builds, serves the OrderSir heading on port 3000, and checks PostgreSQL readiness.
-- **Next actions:** Backend can claim OS-02 and frontend can claim OS-03 in separate worktrees. OS-03 can start on contract fixtures and needs OS-02 for its live check. OS-04 qualifies the first complete three-role judge flow.
+- **Next actions:** OS-02 (backend) and OS-03 (frontend) are claimed in separate worktrees. OS-03 can start on contract fixtures and needs OS-02 for its live check. OS-04 qualifies the first complete three-role judge flow.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
 
 ## How to resume a ticket
@@ -23,8 +23,8 @@
 | Ticket | Owner | Branch | Start blockers | Live check before merge | Status | PR / landing SHA |
 | --- | --- | --- | --- | --- | --- | --- |
 | [OS-01](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-01-scaffold-the-project-and-freeze-the-shared-contract) | Lead | `chore/os-01-project-scaffold` | 48cf8e9 | — | MERGED | [#1](https://github.com/sujal-suhaas/ordersir/pull/1) / [462d765](https://github.com/sujal-suhaas/ordersir/commit/462d765) |
-| [OS-02](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-02-open-a-seeded-restaurant-through-the-api) | Backend | `feat/backend/os-02-demo-access` | OS-01 | — | TODO | — |
-| [OS-03](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-03-enter-the-three-demo-views-from-the-browser) | Frontend | `feat/frontend/os-03-demo-entry` | OS-01 | OS-02 | TODO | — |
+| [OS-02](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-02-open-a-seeded-restaurant-through-the-api) | Backend | `feat/backend/os-02-demo-access` | OS-01 | — | IN_PROGRESS | — |
+| [OS-03](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-03-enter-the-three-demo-views-from-the-browser) | Frontend | `feat/frontend/os-03-demo-entry` | OS-01 | OS-02 | IN_PROGRESS | — |
 | [OS-04](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-04-prove-the-keyless-launch-from-a-clean-clone) | Lead | `test/os-04-keyless-launch` | OS-01, OS-02, OS-03 | — | BLOCKED | — |
 | [OS-05](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-05-confirm-the-first-reviewed-order-through-the-api) | Backend | `feat/backend/os-05-first-ticket` | OS-04 | — | BLOCKED | — |
 | [OS-06](docs/superpowers/plans/2026-11-30-ordersir-implementation.md#os-06-review-and-send-the-first-order-in-the-browser) | Frontend | `feat/frontend/os-06-first-ticket` | OS-04 | OS-05 | BLOCKED | — |
