@@ -225,9 +225,13 @@ def current_principal(
 ) -> Principal:
     if credentials is None:
         raise unauthorized()
+    return principal_from_token(request, credentials.credentials)
+
+
+def principal_from_token(request, token: str) -> Principal:
     try:
         claims = jwt.decode(
-            credentials.credentials,
+            token,
             request.app.state.secret,
             algorithms=["HS256"],
             issuer="ordersir",
