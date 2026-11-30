@@ -16,6 +16,7 @@ import {
   type Models,
 } from "./orderApi";
 import { MenuPicker } from "./MenuPicker";
+import { Playback } from "../voice/RecordingReview";
 
 type Line = Models["AddItem"];
 const newLine = (id: string): Line => ({
@@ -29,11 +30,13 @@ export function DraftReview({
   menu,
   tickets,
   onSent,
+  onRecording,
 }: {
   initial: Models["Draft"];
   menu: Models["MenuItem"][];
   tickets: Models["Ticket"][];
   onSent: () => void;
+  onRecording: (id: string) => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const [warning, setWarning] = useState("");
@@ -204,7 +207,10 @@ export function DraftReview({
           <section className="order-card">
             <div className="section-title">
               <h3>Transcript</h3>
-              {!editingText && (
+              {draft.recording_id && <button className="text-action" onClick={() => onRecording(draft.recording_id!)}>
+                Correct recording transcript
+              </button>}
+              {!editingText && !draft.recording_id && (
                 <button
                   ref={editButton}
                   className="text-action"
@@ -217,6 +223,7 @@ export function DraftReview({
                 </button>
               )}
             </div>
+            {draft.recording_id && <div className="order-pad"><Playback id={draft.recording_id} /></div>}
             {editingText ? (
               <div className="order-pad">
                 <label>

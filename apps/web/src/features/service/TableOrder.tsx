@@ -25,6 +25,7 @@ import {
 import { MenuPicker } from "./MenuPicker";
 import { useKitchenFeed } from "./kitchenFeed";
 import { DraftReview } from "./DraftReview";
+import { VoiceCapture } from "../voice/VoiceCapture";
 
 export function TableStart({
   table,
@@ -305,6 +306,7 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
                 menu={menu.data.items}
                 tickets={session.data.tickets}
                 onSent={finish}
+                onRecording={recording => setParams({ session: id, recording })}
               />
             ) : (
               <p className="inline-error" role="alert">
@@ -319,6 +321,9 @@ export function TableOrder({ id, back }: { id: string; back: () => void }) {
                   <ClipboardList size={20} />
                 </div>
                 <div className="order-pad">
+                  <VoiceCapture sessionId={id} selected={params.get("recording")}
+                    onDraft={draft => setParams({ session: id, draft })}
+                    onNew={() => setParams({ session: id })} />
                   <div className="entry-methods">
                     {(
                       [
