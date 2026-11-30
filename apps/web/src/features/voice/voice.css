@@ -1,0 +1,18 @@
+.voice-capture { margin-block-end: 1rem; border-bottom: 1px solid var(--line); }
+.capture-box { display: grid; gap: .65rem; padding-block: .15rem .9rem; }
+.capture-box > p { color: var(--muted); line-height: 1.5; font-size: .92rem; }
+.capture-heading, .capture-live, .capture-action { display: flex; align-items: center; gap: .6rem; }
+.capture-heading svg { color: var(--teal); }
+.capture-action { justify-content: center; }
+.capture-box .text-action, .voice-capture > .text-action { justify-self: start; min-height: 48px; }
+.capture-box input[hidden] { display: none; }
+.capture-live { background: #fce8e8; color: #932c37; padding: .65rem .8rem; border-radius: .5rem; }
+.capture-live > :last-child { margin-inline-start: auto; font-variant-numeric: tabular-nums; min-width: 4ch; }
+.record-dot { width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
+.capture-meter { width: 3.75rem; height: .45rem; overflow: hidden; background: #ecc0c5; border-radius: .5rem; }
+.capture-meter span { display: block; background: #932c37; height: 100%; transform-origin: left center; transform: scaleX(0); }
+.voice-playback audio { display: block; width: 100%; }
+.capture-box summary { display: list-item; min-height: 48px; align-content: center; cursor: pointer; }
+.capture-box details code { overflow-wrap: anywhere; }
+.capture-box mark { background: #ffedc9; color: #653c09; }
+@media (prefers-reduced-motion: reduce) { .capture-meter { display: none; } }
