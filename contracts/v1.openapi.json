@@ -1,0 +1,2983 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OrderSir API",
+    "version": "1.0.0",
+    "description": "Contract for role entry, reviewed table orders, live kitchen updates and private voice recordings. IDs are UUIDs, times are UTC and prices are integer paise."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Entry"
+    },
+    {
+      "name": "Sessions"
+    },
+    {
+      "name": "Drafts"
+    },
+    {
+      "name": "Kitchen"
+    },
+    {
+      "name": "Voice"
+    }
+  ],
+  "security": [
+    {
+      "accessToken": []
+    }
+  ],
+  "x-websocket": {
+    "path": "/ws",
+    "client_message": {
+      "$ref": "#/components/schemas/SocketAuth"
+    },
+    "server_message": {
+      "$ref": "#/components/schemas/ServiceEvent"
+    },
+    "description": "Authenticate with the first JSON frame over a same-origin socket. Close unauthenticated connections with code 1008. Only authorized committed events follow. De-duplicate by seq and reconcile with the HTTP snapshot and replay cursor after reconnect."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check application readiness",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Check application readiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "examples": {
+                  "health": {
+                    "externalValue": "./fixtures/health.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": []
+      }
+    },
+    "/config": {
+      "get": {
+        "operationId": "getConfig",
+        "summary": "Read public demo and service status",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read public demo and service status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceConfig"
+                },
+                "examples": {
+                  "keyless-config": {
+                    "externalValue": "./fixtures/keyless-config.json"
+                  },
+                  "configured-config": {
+                    "externalValue": "./fixtures/configured-config.json"
+                  },
+                  "unavailable-config": {
+                    "externalValue": "./fixtures/unavailable-config.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/demo-login": {
+      "post": {
+        "operationId": "demoLogin",
+        "summary": "Enter the seeded restaurant as a demo role",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Enter the seeded restaurant as a demo role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                },
+                "examples": {
+                  "waiter-login": {
+                    "externalValue": "./fixtures/waiter-login.json"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Rotating HttpOnly SameSite refresh cookie scoped to /api/v1/auth. Use Secure for HTTPS."
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "description": "The admin demo entry issues an owner principal. Disabled demo mode rejects this endpoint.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoLogin"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Sign in with a password or staff PIN",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Sign in with a password or staff PIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Rotating HttpOnly SameSite refresh cookie scoped to /api/v1/auth. Use Secure for HTTPS."
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "summary": "Rotate the session cookie and renew access",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Rotate the session cookie and renew access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Rotating HttpOnly SameSite refresh cookie scoped to /api/v1/auth. Use Secure for HTTPS."
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        },
+        "security": [
+          {
+            "refreshCookie": []
+          }
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Revoke refresh session and expire its cookie",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoke refresh session and expire its cookie",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Rotating HttpOnly SameSite refresh cookie scoped to /api/v1/auth. Use Secure for HTTPS."
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        },
+        "security": [
+          {
+            "refreshCookie": []
+          }
+        ]
+      }
+    },
+    "/menu/items": {
+      "get": {
+        "operationId": "listMenuItems",
+        "summary": "Read menu items visible to the principal",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read menu items visible to the principal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuList"
+                },
+                "examples": {
+                  "menu": {
+                    "externalValue": "./fixtures/menu.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/tables": {
+      "get": {
+        "operationId": "listTables",
+        "summary": "Read authorized tables and active sessions",
+        "tags": [
+          "Entry"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read authorized tables and active sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableList"
+                },
+                "examples": {
+                  "tables": {
+                    "externalValue": "./fixtures/tables.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/tables/{table_id}/sessions": {
+      "post": {
+        "operationId": "startSession",
+        "summary": "Start a table session",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "201": {
+            "description": "Start a table session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableSession"
+                },
+                "examples": {
+                  "started-session": {
+                    "externalValue": "./fixtures/started-session.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSession"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "table_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "Read one table session and its tickets",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read one table session and its tickets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        },
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}/drafts": {
+      "post": {
+        "operationId": "createDraft",
+        "summary": "Create a reviewable draft for this session",
+        "tags": [
+          "Drafts"
+        ],
+        "responses": {
+          "201": {
+            "description": "Create a reviewable draft for this session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                },
+                "examples": {
+                  "first-draft": {
+                    "externalValue": "./fixtures/first-draft.json"
+                  },
+                  "ambiguous-draft": {
+                    "externalValue": "./fixtures/ambiguous-draft.json"
+                  },
+                  "replacement-draft": {
+                    "externalValue": "./fixtures/replacement-draft.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDraft"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/drafts/{id}": {
+      "get": {
+        "operationId": "getDraft",
+        "summary": "Read the current draft revision",
+        "tags": [
+          "Drafts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read the current draft revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                },
+                "examples": {
+                  "audio": {
+                    "externalValue": "./fixtures/audio-draft.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "editDraft",
+        "summary": "Correct the transcript or edit proposed operations",
+        "tags": [
+          "Drafts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correct the transcript or edit proposed operations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditDraft"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/drafts/{id}/confirm": {
+      "post": {
+        "operationId": "confirmDraft",
+        "summary": "Commit a reviewed draft into tickets atomically",
+        "tags": [
+          "Drafts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit a reviewed draft into tickets atomically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedTickets"
+                },
+                "examples": {
+                  "confirmation": {
+                    "externalValue": "./fixtures/confirmation.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "description": "State conflict; reload the current representation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                },
+                "examples": {
+                  "conflict": {
+                    "externalValue": "./fixtures/preparing-warning.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          }
+        },
+        "description": "Include the displayed revision. The server independently verifies issue resolution, expected ticket versions and Preparing warning acceptance. Equivalent retries return the first result. A non-equivalent duplicate key conflicts.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDraft"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/kitchen/orders": {
+      "get": {
+        "operationId": "getKitchenQueue",
+        "summary": "Read a consistent snapshot of the kitchen queue and replay cursor",
+        "tags": [
+          "Kitchen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read a consistent snapshot of the kitchen queue and replay cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenQueue"
+                },
+                "examples": {
+                  "kitchen-empty": {
+                    "externalValue": "./fixtures/kitchen-empty.json"
+                  },
+                  "kitchen-first": {
+                    "externalValue": "./fixtures/kitchen-first.json"
+                  },
+                  "kitchen-changed": {
+                    "externalValue": "./fixtures/kitchen-changed.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TicketStatus"
+            }
+          }
+        ]
+      }
+    },
+    "/events": {
+      "get": {
+        "operationId": "replayEvents",
+        "summary": "Read authorized events in committed sequence order",
+        "tags": [
+          "Kitchen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read authorized events in committed sequence order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                },
+                "examples": {
+                  "change-events": {
+                    "externalValue": "./fixtures/change-events.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        },
+        "description": "Resume from next_seq until has_more is false. On reconnect refresh authorized ticket state and de-duplicate events by seq.",
+        "parameters": [
+          {
+            "name": "after_seq",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "/orders/{id}/status": {
+      "patch": {
+        "operationId": "changeStatus",
+        "summary": "Advance an order to its next kitchen stage",
+        "tags": [
+          "Kitchen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Advance an order to its next kitchen stage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStatus"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/orders/{id}/events/{event_id}/ack": {
+      "post": {
+        "operationId": "acknowledgeChange",
+        "summary": "Acknowledge this change and return current ticket",
+        "tags": [
+          "Kitchen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Acknowledge this change and return current ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        },
+        "description": "Repeated acknowledgment has the same effect.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/sessions/{id}/end": {
+      "post": {
+        "operationId": "endSession",
+        "summary": "Archive a session with only terminal tickets",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Archive a session with only terminal tickets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "description": "State conflict; reload the current representation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                },
+                "examples": {
+                  "conflict": {
+                    "externalValue": "./fixtures/blocked-close.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "An active ticket conflicts. The current session in the conflict contains blocking ticket IDs and statuses. Archive drafts and clear active context when the waiter succeeds.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/sessions/{id}/recordings": {
+      "post": {
+        "operationId": "uploadRecording",
+        "summary": "Store an eligible audio clip before starting processing",
+        "tags": [
+          "Voice"
+        ],
+        "responses": {
+          "202": {
+            "description": "Store an eligible audio clip before starting processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recording"
+                },
+                "examples": {
+                  "recording-uploaded": {
+                    "externalValue": "./fixtures/recording-uploaded.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Upload"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/recordings/{id}": {
+      "get": {
+        "operationId": "getRecording",
+        "summary": "Read authorized recording status and its current transcript",
+        "tags": [
+          "Voice"
+        ],
+        "responses": {
+          "200": {
+            "description": "Read authorized recording status and its current transcript",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recording"
+                },
+                "examples": {
+                  "recording-awaiting-text": {
+                    "externalValue": "./fixtures/recording-awaiting-text.json"
+                  },
+                  "recording-draft-ready": {
+                    "externalValue": "./fixtures/recording-draft-ready.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteRecording",
+        "summary": "Delete the clip from its recorded backend",
+        "tags": [
+          "Voice"
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete the clip from its recorded backend"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "description": "Requires an owner or an explicitly authorized administrator. Tombstone the recording only after the object was removed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/recordings/{id}/transcript": {
+      "post": {
+        "operationId": "setTranscript",
+        "summary": "Version a typed or corrected transcript and request draft extraction",
+        "tags": [
+          "Voice"
+        ],
+        "responses": {
+          "202": {
+            "description": "Version a typed or corrected transcript and request draft extraction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recording"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          }
+        },
+        "description": "Send expected_version = 0 for the first transcript. Preserve earlier transcripts and update draft_id once the current extraction is ready.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTranscript"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/recordings/{id}/reprocess": {
+      "post": {
+        "operationId": "reprocessRecording",
+        "summary": "Queue reprocessing for the stored recording",
+        "tags": [
+          "Voice"
+        ],
+        "responses": {
+          "202": {
+            "description": "Queue reprocessing for the stored recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recording"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/recordings/{id}/audio": {
+      "get": {
+        "operationId": "streamAudio",
+        "summary": "Stream authorized original audio",
+        "tags": [
+          "Voice"
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete recording",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string",
+                  "const": "bytes"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Requested byte range",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string",
+                  "const": "bytes"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "416": {
+            "$ref": "#/components/responses/E416"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "refreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ordersir_refresh"
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": "A stable client-generated key for this action. Reuse it only with the same request."
+      }
+    },
+    "responses": {
+      "E401": {
+        "description": "Authentication is required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "The current principal cannot perform this operation",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "The resource is unavailable to this principal",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "State conflict; reload the current representation",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ConflictError"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "Audio upload exceeds the supported size",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "Unsupported recording format",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E416": {
+        "description": "Requested range is unsatisfiable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Validation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "Request rate exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Service is currently unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ServiceConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "demo_mode": {
+            "type": "boolean"
+          },
+          "speech": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active_backend": {
+                    "type": "string",
+                    "const": "sarvam"
+                  },
+                  "provider_status": {
+                    "type": "string",
+                    "const": "available"
+                  }
+                },
+                "required": [
+                  "active_backend",
+                  "provider_status"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active_backend": {
+                    "type": "string",
+                    "const": "manual"
+                  },
+                  "provider_status": {
+                    "type": "string",
+                    "enum": [
+                      "key_missing",
+                      "unavailable"
+                    ]
+                  }
+                },
+                "required": [
+                  "active_backend",
+                  "provider_status"
+                ]
+              }
+            ]
+          },
+          "extraction": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active_backend": {
+                    "type": "string",
+                    "const": "gemini"
+                  },
+                  "provider_status": {
+                    "type": "string",
+                    "const": "available"
+                  }
+                },
+                "required": [
+                  "active_backend",
+                  "provider_status"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active_backend": {
+                    "type": "string",
+                    "const": "rules"
+                  },
+                  "provider_status": {
+                    "type": "string",
+                    "enum": [
+                      "key_missing",
+                      "unavailable"
+                    ]
+                  }
+                },
+                "required": [
+                  "active_backend",
+                  "provider_status"
+                ]
+              }
+            ]
+          },
+          "storage": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active_backend": {
+                    "type": "string",
+                    "const": "supabase"
+                  },
+                  "provider_status": {
+                    "type": "string",
+                    "const": "available"
+                  }
+                },
+                "required": [
+                  "active_backend",
+                  "provider_status"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "active_backend": {
+                    "type": "string",
+                    "const": "local"
+                  },
+                  "provider_status": {
+                    "type": "string",
+                    "enum": [
+                      "key_missing",
+                      "unavailable"
+                    ]
+                  }
+                },
+                "required": [
+                  "active_backend",
+                  "provider_status"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "demo_mode",
+          "speech",
+          "extraction",
+          "storage"
+        ],
+        "description": "Current provider availability and the active implementation for new work. A missing credential selects the fallback with key_missing. An unusable configured provider selects the fallback with unavailable. Each stored recording retains its original storage backend."
+      },
+      "AuthSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "principal": {
+            "$ref": "#/components/schemas/Principal"
+          },
+          "access_token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "token_type": {
+            "type": "string",
+            "const": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "principal",
+          "access_token",
+          "token_type",
+          "expires_in"
+        ]
+      },
+      "Principal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "restaurant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "manager",
+              "waiter",
+              "kitchen"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "restaurant_id",
+          "name",
+          "role"
+        ]
+      },
+      "DemoLogin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "waiter",
+              "kitchen",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "Login": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "minLength": 1
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "writeOnly": true
+              }
+            },
+            "required": [
+              "identifier",
+              "password"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pin": {
+                "type": "string",
+                "minLength": 1,
+                "writeOnly": true
+              }
+            },
+            "required": [
+              "identifier",
+              "pin"
+            ]
+          }
+        ]
+      },
+      "MenuItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hi": {
+                "type": "string",
+                "minLength": 1
+              },
+              "te": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ta": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kn": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "en",
+              "hi",
+              "te"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price_paise": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "names",
+          "aliases",
+          "category",
+          "price_paise",
+          "available"
+        ]
+      },
+      "MenuList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RestaurantTable": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "active_session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "capacity",
+          "active_session_id"
+        ]
+      },
+      "TableList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestaurantTable"
+            }
+          }
+        },
+        "required": [
+          "tables"
+        ]
+      },
+      "TableSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "table_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "table_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guest_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "ended"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "table_id",
+          "table_label",
+          "guest_count",
+          "status",
+          "started_at",
+          "ended_at",
+          "tickets"
+        ]
+      },
+      "StartSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "guest_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "guest_count"
+        ]
+      },
+      "DraftSource": {
+        "type": "string",
+        "enum": [
+          "typed",
+          "sample",
+          "manual",
+          "voice"
+        ]
+      },
+      "CreateDraft": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "sample",
+                  "typed"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "manual"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ManualItem"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "source",
+              "items"
+            ]
+          }
+        ]
+      },
+      "ManualItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "menu_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "menu_item_id",
+          "quantity"
+        ]
+      },
+      "DraftOperation": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AddItem"
+          },
+          {
+            "$ref": "#/components/schemas/ReplaceItem"
+          },
+          {
+            "$ref": "#/components/schemas/RemoveItem"
+          },
+          {
+            "$ref": "#/components/schemas/ChangeQuantity"
+          },
+          {
+            "$ref": "#/components/schemas/SetInstructions"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "add_item": "#/components/schemas/AddItem",
+            "replace_item": "#/components/schemas/ReplaceItem",
+            "remove_item": "#/components/schemas/RemoveItem",
+            "change_quantity": "#/components/schemas/ChangeQuantity",
+            "set_instructions": "#/components/schemas/SetInstructions"
+          }
+        }
+      },
+      "AddItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_item"
+          },
+          "menu_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "menu_item_id",
+          "quantity",
+          "instructions"
+        ]
+      },
+      "ReplaceItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "replace_item"
+          },
+          "target_order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "menu_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "target_order_item_id",
+          "menu_item_id",
+          "quantity",
+          "instructions"
+        ]
+      },
+      "RemoveItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "remove_item"
+          },
+          "target_order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "target_order_item_id"
+        ]
+      },
+      "ChangeQuantity": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "change_quantity"
+          },
+          "target_order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "type",
+          "target_order_item_id",
+          "quantity"
+        ]
+      },
+      "SetInstructions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_instructions"
+          },
+          "target_order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "target_order_item_id",
+          "instructions"
+        ]
+      },
+      "DraftIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "ambiguous",
+              "off_menu",
+              "low_confidence",
+              "unavailable",
+              "invalid_quantity"
+            ]
+          },
+          "mention": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_menu_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "target_order_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "mention",
+          "message",
+          "candidate_menu_item_ids",
+          "target_order_item_ids"
+        ]
+      },
+      "TicketVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ]
+      },
+      "Draft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recording_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/DraftSource"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_review",
+              "confirmed",
+              "discarded"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftOperation"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftIssue"
+            }
+          },
+          "expected_tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketVersion"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "recording_id",
+          "source",
+          "text",
+          "status",
+          "revision",
+          "operations",
+          "issues",
+          "expected_tickets"
+        ]
+      },
+      "EditDraft": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "revision",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DraftOperation"
+                }
+              },
+              "resolved_issue_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "revision",
+              "operations",
+              "resolved_issue_ids"
+            ]
+          }
+        ],
+        "description": "Supply corrected text for re-extraction or a complete reviewed operation list and issue decisions. The server validates the result and advances the revision."
+      },
+      "ConfirmDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "acknowledge_preparing_change": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revision",
+          "acknowledge_preparing_change"
+        ]
+      },
+      "ConfirmedTickets": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketVersion"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "draft_id",
+          "tickets"
+        ]
+      },
+      "OrderItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "menu_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "price_paise": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "menu_item_id",
+          "name",
+          "quantity",
+          "price_paise",
+          "instructions"
+        ]
+      },
+      "ItemChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item_added",
+              "item_removed",
+              "item_replaced",
+              "quantity_changed",
+              "instructions_changed"
+            ]
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "before",
+          "after"
+        ]
+      },
+      "TicketChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "requires_acknowledgment": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemChange"
+            }
+          }
+        },
+        "required": [
+          "event_id",
+          "occurred_at",
+          "requires_acknowledgment",
+          "items"
+        ]
+      },
+      "TicketStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "preparing",
+          "ready",
+          "served",
+          "cancelled"
+        ]
+      },
+      "Ticket": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "display_number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "table_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "table_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DraftSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItem"
+            }
+          },
+          "unacknowledged_changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketChange"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "display_number",
+          "session_id",
+          "table_id",
+          "table_label",
+          "confirmed_at",
+          "source",
+          "status",
+          "version",
+          "items",
+          "unacknowledged_changes"
+        ]
+      },
+      "KitchenQueue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            }
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "tickets",
+          "last_seq"
+        ]
+      },
+      "ChangeStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "ready",
+              "served"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "status"
+        ]
+      },
+      "SocketAuth": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "authenticate"
+          },
+          "access_token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "access_token"
+        ]
+      },
+      "ServiceEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "session.started",
+              "session.ended",
+              "draft.ready",
+              "order.created",
+              "order.modified",
+              "order.cancelled",
+              "order.status_changed",
+              "order.change_acknowledged",
+              "menu.changed",
+              "table.changed"
+            ]
+          },
+          "restaurant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "table_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "draft_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "seq",
+          "id",
+          "type",
+          "restaurant_id",
+          "occurred_at"
+        ]
+      },
+      "EventPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceEvent"
+            }
+          },
+          "next_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "events",
+          "next_seq",
+          "has_more"
+        ]
+      },
+      "Transcript": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "sarvam"
+            ]
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "start_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "text": {
+                  "type": "string"
+                },
+                "low_confidence": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "start_ms",
+                "end_ms",
+                "text",
+                "low_confidence"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "text",
+          "source",
+          "language",
+          "segments"
+        ]
+      },
+      "Recording": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploaded",
+              "processing",
+              "awaiting_transcript",
+              "transcribed",
+              "failed",
+              "deleted"
+            ]
+          },
+          "storage_backend": {
+            "type": "string",
+            "enum": [
+              "supabase",
+              "local"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transcript"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure_message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "status",
+          "storage_backend",
+          "created_at",
+          "transcript",
+          "draft_id",
+          "failure_message"
+        ]
+      },
+      "SetTranscript": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "text",
+          "expected_version"
+        ]
+      },
+      "Upload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field_errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "field_errors"
+        ]
+      },
+      "ConflictError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field_errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "current": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Ticket"
+              },
+              {
+                "$ref": "#/components/schemas/Draft"
+              },
+              {
+                "$ref": "#/components/schemas/TableSession"
+              },
+              {
+                "$ref": "#/components/schemas/Recording"
+              },
+              {
+                "$ref": "#/components/schemas/ConfirmedTickets"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "field_errors",
+          "current"
+        ]
+      }
+    }
+  }
+}

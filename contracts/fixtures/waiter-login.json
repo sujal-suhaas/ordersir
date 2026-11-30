@@ -1,0 +1,11 @@
+{
+  "principal": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "restaurant_id": "00000000-0000-4000-8000-000000000001",
+    "name": "Demo waiter",
+    "role": "waiter"
+  },
+  "access_token": "fixture-only-no-authentication-value",
+  "token_type": "Bearer",
+  "expires_in": 900
+}
