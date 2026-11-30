@@ -92,6 +92,8 @@ export class StaffRequestError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly code?: string,
+    readonly current?: Schema["ConflictError"]["current"],
   ) {
     super(message);
   }
@@ -99,7 +101,11 @@ export class StaffRequestError extends Error {
 
 type StaffResponse<T> = {
   data?: T;
-  error?: { message?: string };
+  error?: {
+    message?: string;
+    code?: string;
+    current?: Schema["ConflictError"]["current"];
+  };
   response: Response;
 };
 
@@ -130,6 +136,8 @@ export async function staffRequest<T>(
     throw new StaffRequestError(
       result.error?.message || "Request failed. Try again.",
       result.response.status,
+      result.error?.code,
+      result.error?.current,
     );
   return result.data;
 }
