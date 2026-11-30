@@ -16,6 +16,6 @@
   },
   "include": [
     "src",
-    "e2e/api-upload.spec.ts"
+    "e2e"
   ]
 }
