@@ -18,19 +18,12 @@ from app.service.orders import OrderDraftService
 from app.service.realtime import OutboxWakeup
 from app.service.realtime import router as realtime_router
 from app.service.seed import bootstrap
-from app.voice.rules import RulesExtractor
+from app.voice.recordings import Voice
+from app.voice.recordings import router as voice_router
 
 
 def enabled(name):
     return os.getenv(name, "true").strip().lower() in {"1", "true", "yes", "on"}
-
-
-def fallback(backend, *keys):
-    configured = all(os.getenv(k, "").strip() for k in keys)
-    return {
-        "active_backend": backend,
-        "provider_status": "unavailable" if configured else "key_missing",
-    }
 
 
 def create_app(database_url: str | None = None, static_dir: Path | None = None) -> FastAPI:
@@ -44,9 +37,14 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
             app.state.secret = bootstrap(
                 app.state.engine, app.state.demo, enabled("SEED_DEMO_DATA")
             )
-            app.state.drafts = OrderDraftService(app.state.engine, RulesExtractor())
+            app.state.voice = Voice(app)
+            app.state.drafts = OrderDraftService(app.state.engine, app.state.voice.extractor)
             app.state.outbox_wakeup = OutboxWakeup()
-            yield
+            app.state.voice.start()
+            try:
+                yield
+            finally:
+                await app.state.voice.stop()
         finally:
             app.state.engine.dispose()
 
@@ -57,6 +55,7 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
     app.include_router(catalog_router)
     app.include_router(order_router)
     app.include_router(realtime_router)
+    app.include_router(voice_router)
 
     @app.get("/api/v1/health")
     def health(request: Request):
@@ -73,15 +72,7 @@ def create_app(database_url: str | None = None, static_dir: Path | None = None) 
     def config(request: Request):
         return {
             "demo_mode": request.app.state.demo,
-            "speech": fallback("manual", "SARVAM_API_KEY"),
-            "extraction": fallback("rules", "GEMINI_API_KEY"),
-            "storage": fallback(
-                "local",
-                "SUPABASE_S3_ENDPOINT",
-                "SUPABASE_S3_REGION",
-                "SUPABASE_S3_ACCESS_KEY_ID",
-                "SUPABASE_S3_SECRET_ACCESS_KEY",
-            ),
+            **request.app.state.voice.status(),
         }
 
     web = Path(static_dir) if static_dir else Path(__file__).resolve().parents[1] / "static"
