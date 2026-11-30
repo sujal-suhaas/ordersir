@@ -23,23 +23,24 @@ from app.voice.recordings import Voice
 from app.voice.recordings import router as voice_router
 
 
-def enabled(name):
-    return os.getenv(name, "true").strip().lower() in {"1", "true", "yes", "on"}
+def enabled(name, default="true"):
+    return os.getenv(name, default).strip().lower() in {"1", "true", "yes", "on"}
 
 
 def create_app(database_url: str | None = None, static_dir: Path | None = None) -> FastAPI:
     production = os.getenv("APP_ENV", "").strip().lower() == "production" or bool(
         os.getenv("RAILWAY_ENVIRONMENT_ID")
     )
+    hosted_demo = production and enabled("HOSTED_DEMO_MODE", default="false")
 
     @asynccontextmanager
     async def lifespan(app):
         app.state.engine = create_engine(configured_database_url(database_url), pool_pre_ping=True)
         app.state.production = production
-        app.state.demo = not production and enabled("DEMO_MODE")
+        app.state.demo = hosted_demo or (not production and enabled("DEMO_MODE"))
         try:
             app.state.secret = bootstrap(
-                app.state.engine, app.state.demo, enabled("SEED_DEMO_DATA")
+                app.state.engine, app.state.demo, hosted_demo or enabled("SEED_DEMO_DATA")
             )
             app.state.voice = Voice(app)
             app.state.drafts = OrderDraftService(app.state.engine, app.state.voice.extractor)

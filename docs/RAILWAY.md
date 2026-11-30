@@ -15,7 +15,11 @@ SEED_DEMO_DATA=false
 DATABASE_URL=${{Postgres.DATABASE_URL}}
 ```
 
-Railway-hosted containers disable demo sign-in even if a demo flag is enabled. The same production mode can be tested locally by setting `APP_ENV=production`. Regular `docker compose up --build` still starts the local demo.
+Railway deployments default to staff-only sign-in. The same production mode can be tested locally by setting `APP_ENV=production`. Regular `docker compose up --build` still starts the local demo.
+
+## Enable the hosted judge demo
+
+Set `HOSTED_DEMO_MODE=true` in the app service's Railway variables and apply the change. The app seeds the sample restaurant and shows one-tap Waiter, Kitchen and Admin entry. Each role signs in to the shared sample restaurant and uses the same role and restaurant checks as staff accounts. Use synthetic data in this public demo. Set `HOSTED_DEMO_MODE=false` and redeploy to return to staff-only access. Startup revokes existing demo sessions when demo access is disabled.
 
 [Railway Dockerfile builds](https://docs.railway.com/builds/dockerfiles) · [Railway PostgreSQL](https://docs.railway.com/databases/postgresql) · [Railway volumes](https://docs.railway.com/volumes)
 
