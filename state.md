@@ -4,7 +4,7 @@
 
 ## Current checkpoint
 
-- Staff-only production is live on [Railway](https://ordersir-production.up.railway.app). Local Docker Compose still offers one-tap demo roles. The [Railway setup guide](docs/RAILWAY.md) covers staff provisioning and provider variables.
+- The public [Railway URL](https://ordersir-production.up.railway.app) currently serves the keyless judge demo with one-tap roles. Local Docker Compose also offers demo access. The [Railway setup guide](docs/RAILWAY.md) covers provider variables and switching back to staff-only access.
 - All eleven implementation tickets have merged. The public release at [31d56b4](https://github.com/sujal-suhaas/ordersir/commit/31d56b4) contains the [searchable pitch PDF](docs/OrderSir-pitch.pdf), [judge walkthrough](README.md#try-a-keyless-order), reviewed voice and keyless flows, kitchen acknowledgment and explicit table closure.
 - **Next actions:** Team lead can submit the public repository and PDF through the team dashboard. For human validation, rehearse with consenting teammates and optional live provider keys, compare with paper, and delete volunteer clips after judging.
 - **Release gate:** Keyless Compose boot on port 3000 and a reviewed draft visible live in the kitchen. The team reported a 30 November 2026 EOD IST deadline. Check the team dashboard for the exact cutoff and brief.
@@ -93,3 +93,8 @@ Backend [PR #7](https://github.com/sujal-suhaas/ordersir/pull/7) passed 98 tests
 - [PR #12](https://github.com/sujal-suhaas/ordersir/pull/12) landed as `27dd2e0`. Railway deployed this commit from GitHub `main` to [OrderSir](https://ordersir-production.up.railway.app) with a private PostgreSQL service, a persistent audio volume and the app health check. The lead-account approval was automated.
 - All 113 API tests passed against local PostgreSQL. The public deployment returned 403 for demo login, 401 for the built-in demo PIN and unauthenticated data endpoints, and 404 for interactive API docs. Browser checks verified the production staff form, redirect from the protected kitchen page, and one-tap waiter entry in local mode.
 - Production provider credentials are operator-managed. Create the restaurant and its first non-demo staff accounts from the app service shell using the [deployment guide](docs/RAILWAY.md). The live authenticated waiter-to-kitchen flow still needs a check once those accounts exist.
+
+### Railway judge demo
+
+- [PR #13](https://github.com/sujal-suhaas/ordersir/pull/13) landed as `26b146f` and deployed successfully on Railway with `HOSTED_DEMO_MODE=true`. The lead-account approval was automated. All provider keys were absent during hosted verification.
+- All 114 PostgreSQL API tests passed. The public HTTPS deployment passed four entry journeys and the waiter-to-kitchen lifecycle check, including a confirmed sample, a Preparing replacement, kitchen reconnect and acknowledgment, and table closure.
